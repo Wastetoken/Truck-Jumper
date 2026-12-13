@@ -1,0 +1,1410 @@
+<!doctype html>
+<html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>DIRT HEAVY - Go Pro Edition</title><style>
+*{box-sizing:border-box}body{margin:0;background:#18140f;color:#f5ebd8;font:13px system-ui;overflow:hidden}canvas{display:block}#hud{position:absolute;inset:0;pointer-events:none;padding:24px;display:flex;flex-direction:column;justify-content:space-between}header{display:flex;justify-content:space-between;align-items:flex-start}h1{font-size:clamp(32px,6vw,65px);font-weight:950;line-height:.82;letter-spacing:-.08em;margin:6px 0 12px}small{letter-spacing:.19em;text-transform:uppercase;color:#d5ac78}#stats{display:flex;gap:20px;background:#17130fba;padding:16px;border:1px solid #ffffff28;backdrop-filter:blur(8px)}b{display:block;font-size:27px;font-variant-numeric:tabular-nums}#bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}#panel{background:#191510bd;padding:14px;min-width:185px;border:1px solid #ffffff28}.bar{height:5px;background:#66513c;margin:5px 0 10px}.bar i{display:block;height:100%;background:#f6ad50;width:0}button{pointer-events:auto;background:#201b16d9;border:1px solid #b18b5d;color:white;padding:12px 16px;font:inherit;cursor:pointer;touch-action:none}button:active{background:#a35e24}#touch{display:none;gap:8px;pointer-events:auto}#message{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-size:22px;text-shadow:0 2px 10px black;text-align:center;pointer-events:none}#note{color:#ddd;max-width:330px;line-height:1.6} @media(pointer:coarse){#touch{display:flex}#note{display:none}#hud{padding:12px}#stats{gap:8px;padding:8px}b{font-size:20px}#panel{min-width:115px}h1{font-size:35px}#bottom{flex-wrap:wrap}}
+
+html,body,#hud,button,svg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none}button svg{width:25px;height:25px;display:block;pointer-events:none}button{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:46px;padding:0;border-radius:10px}#tools{display:flex;gap:8px}#mute .waves{display:none}#mute[data-sound=on] .waves{display:block}#mute[data-sound=on] .slash{display:none}#mute[data-sound=loading]{color:#ffbd69}#mute[data-sound=error]{color:#ff7777}button.held,button[aria-pressed=true]{background:#a35e24;border-color:#ffe1a9}#touch{display:none}body.touch-ui #touch{display:flex;position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));justify-content:space-between;pointer-events:none;gap:12px}body.touch-ui #touch button{pointer-events:auto;width:clamp(56px,10vw,82px);height:clamp(56px,10vw,82px);background:#17130f99;border:1px solid #ffffff65;border-radius:16px;touch-action:none}body.touch-ui #touch button.held{background:#a35e24dc;border-color:#ffe1a9}body.touch-ui #touch svg{width:32px;height:32px}.steer,.pedals{display:grid;gap:8px;grid-template-columns:repeat(2,auto);align-items:end}.steer button[data-key=q],.steer button[data-key=e]{height:44px!important}.pedals button[data-key=w]{grid-column:2;grid-row:1 / span 2;height:100%!important;background:#46684dbb!important}.pedals button[data-key=w].held{background:#64996b!important}.pedals button[data-key=s]{grid-column:1;grid-row:2}.pedals button[data-key=" "]{grid-column:1;grid-row:1}body.touch-ui #tools{position:absolute;top: max(70px,calc(env(safe-area-inset-top) + 70px));right:max(10px,env(safe-area-inset-right));gap:5px}body.touch-ui #tools button{min-width:44px;min-height:44px}body.touch-ui #note,body.touch-ui #panel{display:none}body.touch-ui #hud{padding: max(8px,env(safe-area-inset-top)) 10px 10px}body.touch-ui h1{font-size:28px;margin:4px 0}body.touch-ui header>div:first-child small{display:none}body.touch-ui #stats{padding:6px 9px;gap:10px}body.touch-ui #stats small{font-size:9px}body.touch-ui #stats b{font-size:20px}body.touch-ui #message{font-size:15px;width:75%}@media(max-width:400px){body.touch-ui #tools{top:65px}}@media(orientation:landscape) and (max-height:450px){body.touch-ui #tools{top:8px;right: max(10px,env(safe-area-inset-right))}body.touch-ui #stats{margin-right:245px}body.touch-ui #touch button{width:65px;height:58px}body.touch-ui .steer button[data-key=q],body.touch-ui .steer button[data-key=e]{height:44px!important}}
+#driveMode{display:block;width:max-content;margin-top:6px;color:#f6ad50;font-weight:800;letter-spacing:.12em;font-size:11px}#drivetrain[aria-pressed=false] .front-drive{fill:currentColor}#drivetrain[aria-pressed=true] .front-drive{opacity:.35}body.touch-ui #tools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}@media(orientation:landscape) and (max-height:450px){body.touch-ui #stats{margin-right:294px}}
+
+#cameraView{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);margin-top:12px;padding:6px 10px;background:#171510a8;color:#fff;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;border-radius:3px;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:12;}#cameraView[hidden]{display:none;}
+</style><script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script></head><body><div id="cameraView" hidden aria-live="polite"></div><div id=hud><header><div><small>Freestyle / Rust Bucket Stadium</small><h1>DIRT<br>HEAVY.</h1><small>4,500 kg · Rapier rigid body</small><span id="driveMode" role="status" aria-live="polite">4WD / 4WS</span></div><div id=stats><div><small>km/h</small><b id=speed>0</b></div><div><small>Air sec</small><b id=air>0.00</b></div><div><small>Score</small><b id=score>0</b></div></div></header><div id=bottom><div id=panel><small>Suspension load</small><div id=bars></div><small id=status>Grounded</small></div><div><div id=note>WASD / arrows drive · Space brake · Q/E air roll · C camera · R recover · M sound · P pause · H diagnostics · T drivetrain</div><div id="tools"><button type="button" id="cam" aria-label="Camera" title="Camera"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></button><button type="button" id="reset" aria-label="Recover" title="Recover"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button><button type="button" id="place" aria-label="Place truck" title="Place truck"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button type="button" id="mute" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 9q4 3 0 6m3-9q7 6 0 12"/><path class="slash" d="m3 3 18 18"/></svg></button><button type="button" id="drivetrain" aria-label="4WD / 4WS active; switch to RWD / front steering" aria-pressed="false" title="4WD / 4WS (T to toggle)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 5h14M5 19h14M12 5v14"/><g class="front-drive"><rect x="2" y="2" width="5" height="6" rx="1"/><rect x="17" y="2" width="5" height="6" rx="1"/></g><g fill="currentColor"><rect x="2" y="16" width="5" height="6" rx="1"/><rect x="17" y="16" width="5" height="6" rx="1"/></g></svg></button><button type="button" id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg></button></div><div id="touch"><div class="steer"><button type="button" data-key="q" aria-label="Air roll left" title="Air roll left"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 1 1 3 6M4 6v7h7"/></svg></button><button type="button" data-key="e" aria-label="Air roll right" title="Air roll right"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13a8 8 0 1 0-3 6m3-13v7h-7"/></svg></button><button type="button" data-key="a" aria-label="Steer left" title="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></button><button type="button" data-key="d" aria-label="Steer right" title="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button></div><div class="pedals"><button type="button" data-key=" " aria-label="Brake" title="Brake"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button type="button" data-key="w" aria-label="Accelerate" title="Accelerate"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 15 8-8 8 8m-16 6 8-8 8 8"/></svg></button><button type="button" data-key="s" aria-label="Reverse" title="Reverse"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 9 8 8 8-8m-16-6 8 8 8-8"/></svg></button></div></div></div></div></div><div id=message>Loading truck and arena…</div><script>window.addEventListener("error",e=>{const m=document.getElementById("message");if(m&&m.textContent.startsWith("Loading"))m.textContent="Game startup failed: "+(e.message||"dependency unavailable");});window.addEventListener("unhandledrejection",e=>{const m=document.getElementById("message");if(m&&m.textContent.startsWith("Loading"))m.textContent="Game startup failed: "+(e.reason?.message||e.reason||"unknown error");});</script><script type=module>
+import * as T from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{DRACOLoader}from'three/addons/loaders/DRACOLoader.js';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';
+import RAPIER from 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/+esm';
+await RAPIER.init();
+
+const RC = (()=>{const THREE=T;
+
+const TAU = Math.PI * 2;
+
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const lerp = (a, b, k) => a + (b - a) * k;
+const smoothstep = (a, b, v) => {
+  const t = clamp((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+/** Wrap an angle to [-PI, PI). */
+const wrapAngle = (a) => {
+  a = (a + Math.PI) % TAU;
+  if (a < 0) a += TAU;
+  return a - Math.PI;
+};
+
+/** FNV-1a hash of a string to an unsigned 32-bit seed. */
+function hashSeed(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** mulberry32: a seeded generator returning floats in [0, 1). */
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Integer hash of up to three integers to [0, 1). Stateless. */
+function hash3(a, b = 0, c = 0) {
+  let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Smooth 1D value noise in [-1, 1], period-free, seeded by an integer. */
+function noise1(x, seed = 0) {
+  const i = Math.floor(x);
+  const f = x - i;
+  const u = f * f * (3 - 2 * f);
+  return lerp(hash3(i, seed) * 2 - 1, hash3(i + 1, seed) * 2 - 1, u);
+}
+
+/** Smooth 2D value noise in [-1, 1]. */
+function noise2(x, y, seed = 0) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const a = hash3(ix, iy, seed);
+  const b = hash3(ix + 1, iy, seed);
+  const c = hash3(ix, iy + 1, seed);
+  const d = hash3(ix + 1, iy + 1, seed);
+  return lerp(lerp(a, b, ux), lerp(c, d, ux), uy) * 2 - 1;
+}
+
+/** Two octaves of noise2, still in about [-1, 1]. */
+const fbm2 = (x, y, seed = 0) =>
+  noise2(x, y, seed) * 0.66 + noise2(x * 2.13 + 7.1, y * 2.13 - 3.7, seed + 1) * 0.34;
+
+/** Lap time as m:ss.cc (or ss.cc under a minute when short is set). */
+function formatTime(seconds, short = false) {
+  if (!Number.isFinite(seconds) || seconds < 0) return short ? "--.--" : "-:--.--";
+  const cs = Math.floor(seconds * 100 + 1e-6);
+  const m = Math.floor(cs / 6000);
+  const s = Math.floor((cs % 6000) / 100);
+  const c = cs % 100;
+  const pad = (n) => String(n).padStart(2, "0");
+  return short && m === 0 ? `${s}.${pad(c)}` : `${m}:${pad(s)}.${pad(c)}`;
+}
+
+/** Ordinal place, 1 -> "1st". */
+function ordinal(n) {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
+const KIND = Object.freeze({ DUST: 0, ROOST: 1, SPLASH: 2, GRASS: 3, PUFF: 4 });
+const STRIDE = 12;
+
+/** A ring buffer of particle spawn records. */
+function createParticles(capacity) {
+  return { capacity, data: new Float32Array(capacity * STRIDE), head: 0, count: 0, version: 0 };
+}
+
+/**
+ * Record one particle. Layout per record: t0, x, y, z, vx, vy, vz, size,
+ * growth (m/s), life (s), kind, tint (0..1).
+ */
+function spawn(p, t0, x, y, z, vx, vy, vz, size, growth, life, kind, tint) {
+  const o = p.head * STRIDE;
+  const d = p.data;
+  d[o] = t0;
+  d[o + 1] = x;
+  d[o + 2] = y;
+  d[o + 3] = z;
+  d[o + 4] = vx;
+  d[o + 5] = vy;
+  d[o + 6] = vz;
+  d[o + 7] = size;
+  d[o + 8] = growth;
+  d[o + 9] = life;
+  d[o + 10] = kind;
+  d[o + 11] = tint;
+  p.head = (p.head + 1) % p.capacity;
+  p.count = Math.min(p.capacity, p.count + 1);
+  p.version++;
+}
+
+/** Drag rate (1/s), buoyancy-or-gravity (m/s^2) and wind gain for each kind. */
+const MOTION = [
+  [2.6, 0.18, 1.0], // dust: stops quickly, drifts up a little, then sinks
+  [0.35, -9.81, 0.1], // roost: clods of dirt fly ballistic
+  [0.6, -9.81, 0.15], // splash: muddy water droplets
+  [1.2, -6.0, 0.4], // grass clippings flutter down
+  [3.4, 0.1, 1.0], // landing puff: a big slow cloud
+];
+
+
+const PALETTE = {
+  sunCore: "#FFF4DC",
+  sun: "#FFC48A",
+  skyGlow: "#FFD79E",
+  skyAmber: "#F0A35E",
+  skyHigh: "#6F92BA",
+  skyAway: "#B4AEB2",
+  dirtLit: "#C68A55",
+  dirtMid: "#9A6A43",
+  dirtShade: "#5A3F2E",
+  dirtTrack: "#6E4A33",
+  dirtWet: "#3C2A20",
+  dust: "#F3C88E",
+  lawn: "#6F7F34",
+  lawnTip: "#B9C455",
+  lawnShade: "#2E3B1E",
+  hedge: "#1F2A17",
+};
+
+const WIND=[1.1,0,-.4];
+
+function puffTexture(size = 128, seed = 17) {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const u = (x + 0.5) / size - 0.5;
+      const v = (y + 0.5) / size - 0.5;
+      const r = Math.hypot(u, v) * 2;
+      const n = fbm2(u * 5 + 3, v * 5 - 1, seed) * 0.5 + 0.5;
+      const n2 = noise2(u * 14, v * 14, seed + 2) * 0.5 + 0.5;
+      const a = clamp((1 - smoothstep(0.25, 1.0, r + (n - 0.5) * 0.55)) * (0.65 + 0.35 * n2), 0, 1);
+      const k = (y * size + x) * 4;
+      data[k] = Math.round(a * 255);
+      data[k + 1] = Math.round(n * 255);
+      data[k + 2] = 0;
+      data[k + 3] = 255;
+    }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+
+function buildSky(sunDir, radius = 140) {
+  const geo = new THREE.SphereGeometry(radius, 48, 24);
+  const material = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uSun: { value: sunDir.clone() },
+      uGlow: { value: new THREE.Color(PALETTE.skyGlow) },
+      uAmber: { value: new THREE.Color(PALETTE.skyAmber) },
+      uHigh: { value: new THREE.Color(PALETTE.skyHigh) },
+      uAway: { value: new THREE.Color(PALETTE.skyAway) },
+      uCore: { value: new THREE.Color(PALETTE.sunCore) },
+      uSunSize: { value: 1 },
+      uDisc: { value: 1 },
+    },
+    vertexShader: `varying vec3 vDir;
+void main() {
+  vDir = normalize(position);
+  vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = p.xyww;
+}`,
+    fragmentShader: `uniform vec3 uSun, uGlow, uAmber, uHigh, uAway, uCore;
+uniform float uSunSize;
+uniform float uDisc;
+varying vec3 vDir;
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+void main() {
+  vec3 d = normalize(vDir);
+  float mu = dot(d, uSun);
+  float m = max(mu, 0.0);
+  float up = clamp(d.y, 0.0, 1.0);
+  float side = 0.5 + 0.5 * dot(normalize(d.xz + 1e-4), normalize(uSun.xz + 1e-4));
+  // The horizon band, amber on the sun's side, and blue overhead.
+  vec3 horizon = mix(uAway, uAmber, pow(side, 2.4));
+  vec3 zenith = uHigh * mix(0.8, 1.05, side);
+  vec3 col = mix(zenith, horizon, pow(1.0 - up, 4.0));
+  // Aureole: wide amber, tighter gold.
+  col += uAmber * pow(m, 5.0) * 0.45 + uGlow * pow(m, 40.0) * 1.1 + uCore * pow(m, 600.0) * 2.5;
+  // Thin cloud bands lit warm from below near the sun, grey away from it.
+  vec2 cp = d.xz / max(0.08, d.y + 0.12);
+  float c = smoothstep(0.55, 0.85, n2(cp * vec2(0.9, 2.6) + 3.1) * 0.65 + n2(cp * 3.3) * 0.35);
+  c *= smoothstep(0.03, 0.18, d.y) * (1.0 - smoothstep(0.3, 0.6, d.y));
+  col = mix(col, mix(uAway * 0.75, uGlow * 1.5, pow(m, 3.0)), c * 0.5);
+  // The sun's disc: very bright, so the bloom and flare pick it up.
+  float disc = smoothstep(0.99985 - 0.00005 * uSunSize, 0.99995, mu);
+  col += uCore * disc * 60.0 * uDisc;
+  // Below the horizon: the far ground, dim.
+  col *= smoothstep(-0.25, 0.01, d.y) * 0.65 + 0.35;
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`,
+  });
+  // Keep the sky's linear output (the post pass tone-maps everything).
+  material.toneMapped = false;
+  const mesh = new THREE.Mesh(geo, material);
+  // Drawn after everything opaque, so the depth test skips the hidden sky.
+  mesh.renderOrder = 10;
+  mesh.frustumCulled = false;
+  mesh.name = "sky";
+  return mesh;
+}
+
+const spring = (x, v, target, w, dt) => {
+  // Critically damped: x'' = w^2 (target - x) - 2 w x'.
+  const a = w * w * (target - x) - 2 * w * v;
+  v += a * dt;
+  return [x + v * dt, v];
+};
+
+const vertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = position.xy * 0.5 + 0.5;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`;
+
+// Air between the lens and the garden: light scattered toward the lens,
+// warm and strong toward the low sun, cool and faint away from it. The sky
+// (no depth) takes it only near the horizon.
+const HAZE = /* glsl */ `
+uniform vec3 uHaze;
+uniform vec3 uHazeSun;
+uniform vec3 uSunView;
+uniform vec3 uUpView;
+uniform float uHazeDensity;
+uniform float uHazeFar;
+uniform float uHazeStart;
+uniform mat4 uInvProj;
+vec3 hazed(vec3 col, vec2 uv, float z, float depth) {
+  vec4 v = uInvProj * vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+  vec3 ray = normalize(v.xyz / v.w);
+  float mu = max(dot(ray, uSunView), 0.0);
+  // No air between the lens and the near cars: haze starts a few metres out.
+  float f = 1.0 - exp(-max(min(z, uHazeFar) - uHazeStart, 0.0) * uHazeDensity);
+  if (depth >= 0.999999) f *= 1.0 - smoothstep(0.0, 0.3, dot(ray, uUpView));
+  vec3 ins = uHaze + uHazeSun * (pow(mu, 5.0) * 0.45 + pow(mu, 30.0) * 1.3);
+  return mix(col, ins, f);
+}
+`;
+
+const prepass = /* glsl */ `
+#include <common>
+#include <packing>
+uniform sampler2D tScene;
+uniform sampler2D tDepth;
+uniform sampler2D tSoft;
+uniform vec2 uFullTexel;
+uniform float uNear;
+uniform float uFar;
+uniform float uFocus;
+uniform float uCocScale;
+uniform float uMaxCoc;
+uniform vec3 uTilt; // strength, centre (v), half band
+varying vec2 vUv;
+${HAZE}
+float viewZ(vec2 uv) {
+  return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, uNear, uFar);
+}
+void main() {
+  vec3 col = texture2D(tScene, vUv).rgb;
+  float d0 = texture2D(tDepth, vUv).x;
+  col = hazed(col, vUv, -perspectiveDepthToViewZ(d0, uNear, uFar), d0);
+  vec4 soft = texture2D(tSoft, vUv);
+  col = col * (1.0 - soft.a) + soft.rgb;
+  // The nearest of four depths, so a sharp edge keeps its outline.
+  vec2 h = uFullTexel * 0.5;
+  float z = min(min(viewZ(vUv + vec2(-h.x, -h.y)), viewZ(vUv + vec2(h.x, -h.y))), min(viewZ(vUv + vec2(-h.x, h.y)), viewZ(vUv + vec2(h.x, h.y))));
+  float coc = uCocScale * (1.0 - uFocus / max(z, 1e-3));
+  float tilt = max(0.0, abs(vUv.y - uTilt.y) - uTilt.z) * uTilt.x * uMaxCoc;
+  coc = sign(coc + 1e-4) * min(uMaxCoc, abs(coc) + tilt);
+  gl_FragColor = vec4(col, coc);
+  #include <colorspace_fragment>
+}`;
+
+const tilemax = /* glsl */ `
+uniform sampler2D tPre;
+uniform vec2 uTexel; // of the prepass
+varying vec2 vUv;
+void main() {
+  float m = 0.0;
+  for (int y = -2; y < 2; y++)
+    for (int x = -2; x < 2; x++)
+      m = max(m, abs(texture2D(tPre, vUv + (vec2(x, y) + 0.5) * 2.0 * uTexel).a));
+  gl_FragColor = vec4(m, 0.0, 0.0, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const gather = /* glsl */ `
+uniform sampler2D tPre;
+uniform sampler2D tTile;
+uniform vec2 uTexel;
+uniform vec2 uTileTexel;
+uniform float uMaxCoc;
+varying vec2 vUv;
+#define TAPS 24
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+void main() {
+  vec4 c0 = texture2D(tPre, vUv);
+  float r0 = abs(c0.a);
+  float tile = texture2D(tTile, vUv).r;
+  tile = max(tile, texture2D(tTile, vUv + vec2(uTileTexel.x, 0.0)).r);
+  tile = max(tile, texture2D(tTile, vUv - vec2(uTileTexel.x, 0.0)).r);
+  tile = max(tile, texture2D(tTile, vUv + vec2(0.0, uTileTexel.y)).r);
+  tile = max(tile, texture2D(tTile, vUv - vec2(0.0, uTileTexel.y)).r);
+  float radius = clamp(max(r0, tile), 0.5, uMaxCoc);
+  if (radius < 0.75) {
+    gl_FragColor = c0;
+    return;
+  }
+  vec3 acc = c0.rgb;
+  float wsum = 1.0;
+  float phi = ign(gl_FragCoord.xy) * 6.2831853;
+  // Fewer taps for a small disc: they already cover it.
+  int taps = radius < 3.0 ? 10 : (radius < 6.0 ? 16 : TAPS);
+  for (int i = 0; i < TAPS; i++) {
+    if (i >= taps) break;
+    float rr = sqrt((float(i) + 0.5) / float(taps));
+    float th = float(i) * 2.39996323 + phi;
+    vec2 off = vec2(cos(th), sin(th)) * rr * radius;
+    vec4 s = texture2D(tPre, vUv + off * uTexel);
+    float rs = abs(s.a);
+    // Farther samples may not spread over a sharper centre.
+    if (s.a > c0.a) rs = min(rs, max(r0, 0.5) * 2.0);
+    float d = rr * radius;
+    float m = smoothstep(d - 1.0, d + 1.0, rs);
+    acc += s.rgb * m;
+    wsum += m;
+  }
+  gl_FragColor = vec4(acc / wsum, c0.a);
+  #include <colorspace_fragment>
+}`;
+
+// A 3x3 tent from four bilinear taps, faded in with the blur size, so the
+// gather's per-pixel rotation does not show as grain in big out-of-focus areas.
+const smooth = /* glsl */ `
+uniform sampler2D tSrc;
+uniform vec2 uTexel;
+varying vec2 vUv;
+void main() {
+  vec4 c = texture2D(tSrc, vUv);
+  float k = smoothstep(1.5, 4.0, abs(c.a));
+  if (k <= 0.0) {
+    gl_FragColor = c;
+    return;
+  }
+  vec2 o = uTexel * mix(0.5, 1.0, smoothstep(4.0, 9.0, abs(c.a)));
+  vec3 t = texture2D(tSrc, vUv + vec2(-o.x, -o.y)).rgb + texture2D(tSrc, vUv + vec2(o.x, -o.y)).rgb +
+           texture2D(tSrc, vUv + vec2(-o.x, o.y)).rgb + texture2D(tSrc, vUv + vec2(o.x, o.y)).rgb;
+  gl_FragColor = vec4(mix(c.rgb, t * 0.25, k), c.a);
+}`;
+
+// Bokeh from sun glints: one quad per glint, sized to its circle of
+// confusion in half-resolution pixels, its light spread over the disc.
+const glintVertex = /* glsl */ `
+#include <common>
+#include <packing>
+uniform sampler2D tDepth;
+uniform float uNear;
+uniform float uFar;
+uniform float uFocus;
+uniform float uCocScale;
+uniform float uMaxCoc;
+uniform vec3 uTilt;
+uniform vec2 uHalf;
+uniform vec3 uSun;
+uniform float uGain;
+attribute vec4 aGlint; // world position, strength
+varying vec2 vQ;
+varying float vGain;
+varying float vRadius;
+void main() {
+  vGain = 0.0;
+  vRadius = 1.0;
+  vQ = position.xy;
+  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  vec4 view = viewMatrix * vec4(aGlint.xyz, 1.0);
+  float z = -view.z;
+  if (z < 0.2) return;
+  vec4 clip = projectionMatrix * view;
+  vec2 ndc = clip.xy / clip.w;
+  if (abs(ndc.x) > 1.25 || abs(ndc.y) > 1.25) return;
+  vec2 uv = ndc * 0.5 + 0.5;
+  float coc = abs(uCocScale * (1.0 - uFocus / z));
+  coc = min(uMaxCoc, coc + max(0.0, abs(uv.y - uTilt.y) - uTilt.z) * uTilt.x * uMaxCoc);
+  if (coc < 2.0) return;
+  // Gone behind something nearer (a car, the plank, a pot): the nearest
+  // depth over the middle of its disc decides.
+  vec2 r = vec2(coc * 0.5) / uHalf;
+  float sceneZ = 1e6;
+  for (int i = 0; i < 5; i++) {
+    vec2 o = i == 0 ? vec2(0.0) : (i == 1 ? vec2(r.x, 0.0) : (i == 2 ? vec2(-r.x, 0.0) : (i == 3 ? vec2(0.0, r.y) : vec2(0.0, -r.y))));
+    sceneZ = min(sceneZ, -perspectiveDepthToViewZ(texture2D(tDepth, clamp(uv + o, 0.001, 0.999)).x, uNear, uFar));
+  }
+  float seen = smoothstep(z * 0.9, z * 0.98, sceneZ);
+  vec3 ray = normalize(aGlint.xyz - cameraPosition);
+  float toward = pow(max(dot(ray, uSun), 0.0), 6.0);
+  vGain = uGain * aGlint.w * toward * seen * smoothstep(2.0, 5.0, coc) / (coc * coc);
+  vRadius = coc;
+  gl_Position = vec4(ndc + position.xy * coc * 2.0 / uHalf, 0.0, 1.0);
+}`;
+
+const glintFragment = /* glsl */ `
+uniform vec3 uColor;
+varying vec2 vQ;
+varying float vGain;
+varying float vRadius;
+void main() {
+  float d = length(vQ);
+  if (d > 1.0 || vGain <= 0.0) discard;
+  float edge = 1.0 - smoothstep(1.0 - 1.6 / vRadius, 1.0, d);
+  // A slightly brighter rim, as a real lens draws them.
+  float rim = 0.82 + 0.3 * smoothstep(0.55, 0.97, d);
+  gl_FragColor = vec4(uColor * (vGain * edge * rim), 0.0);
+}`;
+
+const bright = /* glsl */ `
+uniform sampler2D tSrc;
+uniform vec2 uTexel;
+uniform float uThreshold;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(tSrc, vUv + vec2(-uTexel.x, -uTexel.y)).rgb + texture2D(tSrc, vUv + vec2(uTexel.x, -uTexel.y)).rgb +
+           texture2D(tSrc, vUv + vec2(-uTexel.x, uTexel.y)).rgb + texture2D(tSrc, vUv + vec2(uTexel.x, uTexel.y)).rgb;
+  c *= 0.25;
+  float l = max(c.r, max(c.g, c.b));
+  float knee = uThreshold * 0.5;
+  float s = clamp(l - uThreshold + knee, 0.0, 2.0 * knee);
+  s = s * s / (4.0 * knee + 1e-4);
+  float w = max(s, l - uThreshold) / max(l, 1e-4);
+  gl_FragColor = vec4(min(c * w, vec3(60.0)), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const down = /* glsl */ `
+uniform sampler2D tSrc;
+uniform vec2 uTexel;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(tSrc, vUv).rgb * 0.5;
+  c += texture2D(tSrc, vUv + vec2(-uTexel.x, -uTexel.y)).rgb * 0.125;
+  c += texture2D(tSrc, vUv + vec2(uTexel.x, -uTexel.y)).rgb * 0.125;
+  c += texture2D(tSrc, vUv + vec2(-uTexel.x, uTexel.y)).rgb * 0.125;
+  c += texture2D(tSrc, vUv + vec2(uTexel.x, uTexel.y)).rgb * 0.125;
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const up = /* glsl */ `
+uniform sampler2D tSrc;
+uniform sampler2D tAdd;
+uniform vec2 uTexel;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(tSrc, vUv).rgb * 4.0;
+  c += texture2D(tSrc, vUv + vec2(uTexel.x, 0.0)).rgb * 2.0;
+  c += texture2D(tSrc, vUv - vec2(uTexel.x, 0.0)).rgb * 2.0;
+  c += texture2D(tSrc, vUv + vec2(0.0, uTexel.y)).rgb * 2.0;
+  c += texture2D(tSrc, vUv - vec2(0.0, uTexel.y)).rgb * 2.0;
+  c += texture2D(tSrc, vUv + uTexel).rgb;
+  c += texture2D(tSrc, vUv - uTexel).rgb;
+  c += texture2D(tSrc, vUv + vec2(uTexel.x, -uTexel.y)).rgb;
+  c += texture2D(tSrc, vUv + vec2(-uTexel.x, uTexel.y)).rgb;
+  gl_FragColor = vec4(c / 16.0 + texture2D(tAdd, vUv).rgb, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+// How much of the sun's disc the scene leaves open (sky depth), sampled once
+// into a single texel instead of at every pixel of the composite.
+const sunVis = /* glsl */ `
+uniform sampler2D tDepth;
+uniform vec2 uSun;
+float sky(vec2 uv) {
+  return step(0.99995, texture2D(tDepth, clamp(uv, 0.0, 1.0)).x);
+}
+void main() {
+  vec2 s = uSun;
+  float v = 1.0;
+  if (s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0)
+    v = 0.2 * (sky(s) + sky(s + vec2(0.006, 0.0)) + sky(s - vec2(0.006, 0.0)) + sky(s + vec2(0.0, 0.01)) + sky(s - vec2(0.0, 0.01)));
+  gl_FragColor = vec4(v, 0.0, 0.0, 1.0);
+}`;
+
+const composite = /* glsl */ `
+#include <common>
+#include <packing>
+uniform sampler2D tScene;
+uniform sampler2D tDepth;
+uniform sampler2D tSoft;
+uniform sampler2D tBlur;
+uniform sampler2D tBloom;
+uniform sampler2D tSunVis;
+uniform float uNear;
+uniform float uFar;
+uniform float uFocus;
+uniform float uCocScale;
+uniform float uMaxCoc;
+uniform vec3 uTilt;
+uniform vec2 uAspect;
+uniform float uBloom;
+uniform vec3 uSunUv; // uv, and 1 when the sun is in front of the lens
+uniform vec3 uSunColor;
+uniform float uFlare;
+uniform float uExposure;
+uniform vec3 uBalance;
+uniform float uSaturation;
+uniform vec3 uLift;
+uniform float uVignette;
+uniform float uGrain;
+uniform float uSeed;
+varying vec2 vUv;
+${HAZE}
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+void main() {
+  vec3 sharp = texture2D(tScene, vUv).rgb;
+  float d0 = texture2D(tDepth, vUv).x;
+  float z = -perspectiveDepthToViewZ(d0, uNear, uFar);
+  sharp = hazed(sharp, vUv, z, d0);
+  vec4 soft = texture2D(tSoft, vUv);
+  sharp = sharp * (1.0 - soft.a) + soft.rgb;
+  vec4 blur = texture2D(tBlur, vUv);
+  float coc = abs(uCocScale * (1.0 - uFocus / max(z, 1e-3)));
+  coc = min(uMaxCoc, coc + max(0.0, abs(vUv.y - uTilt.y) - uTilt.z) * uTilt.x * uMaxCoc);
+  // Near blur reaches over sharp pixels: trust the blurred layer where its
+  // own circle (from the prepass) is larger than this pixel's.
+  float k = smoothstep(0.35, 1.4, max(coc, abs(blur.a) * step(blur.a, 0.0)));
+  vec3 col = mix(sharp, blur.rgb, k);
+  col += texture2D(tBloom, vUv).rgb * uBloom;
+
+  // The low sun: a veiling glare round where it sits (on frame or just off
+  // it), dimmed when something stands in front of it, and faint ghosts
+  // mirrored through the centre.
+  vec2 s = uSunUv.xy;
+  float vis = uSunUv.z > 0.0 ? texture2D(tSunVis, vec2(0.5)).r : 0.0;
+  float off = length(max(abs(s - 0.5) - 0.5, 0.0) * uAspect);
+  vis *= uSunUv.z * exp(-off * 2.5);
+  if (vis > 0.002) {
+    vec2 d = (vUv - s) * uAspect;
+    float r = length(d);
+    float glare = exp(-r * 9.0) * 0.45 + exp(-r * 3.2) * 0.03 + exp(-r * 1.1) * 0.005;
+    col += uSunColor * glare * vis * uFlare;
+    vec2 axis = s - 0.5;
+    float ghosts = 0.0;
+    vec3 tint = vec3(0.0);
+    for (int i = 0; i < 3; i++) {
+      float f = i == 0 ? -0.42 : (i == 1 ? -0.95 : 0.32);
+      float size = i == 0 ? 0.05 : (i == 1 ? 0.11 : 0.03);
+      vec2 c = 0.5 + axis * f;
+      float g = 1.0 - smoothstep(size * 0.6, size, length((vUv - c) * uAspect));
+      vec3 hue = i == 0 ? vec3(1.0, 0.55, 0.25) : (i == 1 ? vec3(0.35, 0.75, 0.6) : vec3(0.8, 0.5, 1.0));
+      tint += hue * g * (i == 1 ? 0.025 : 0.05);
+    }
+    col += uSunColor * tint * vis * uFlare;
+  }
+
+  col *= uExposure * uBalance;
+  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = max(vec3(0.0), mix(vec3(lum), col, uSaturation));
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  // Display-referred: a warm lift in the blacks and a soft vignette.
+  vec3 g = gl_FragColor.rgb;
+  g = g + uLift * (1.0 - g);
+  vec2 q = (vUv - 0.5) * uAspect;
+  g *= 1.0 - uVignette * smoothstep(0.25, 0.95, length(q));
+  gl_FragColor.rgb = g;
+  #include <colorspace_fragment>
+  gl_FragColor.rgb += (hash(gl_FragCoord.xy + uSeed * 37.0) - 0.5) * uGrain;
+}`;
+
+const target = (w, h, opts = {}) =>
+  new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    depthBuffer: false,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    generateMipmaps: false,
+    ...opts,
+  });
+
+/**
+ * The post chain. `samples` sets MSAA for the scene target (0 to turn it
+ * off). Call setSize on resize and render() every frame.
+ */
+function createPost(renderer, { samples = 4, glints = null } = {}) {
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const tri = new THREE.BufferGeometry();
+  tri.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const quad = new THREE.Mesh(tri);
+  quad.frustumCulled = false;
+  const fsScene = new THREE.Scene();
+  fsScene.add(quad);
+  const pass = (fragmentShader, uniforms, extra = {}) =>
+    new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, uniforms, depthTest: false, depthWrite: false, ...extra });
+
+  const shared = {
+    uNear: { value: 0.05 },
+    uFar: { value: 200 },
+    uFocus: { value: 2.5 },
+    uCocScale: { value: 8 },
+    uMaxCoc: { value: 12 },
+    uTilt: { value: new THREE.Vector3(0.6, 0.5, 0.2) },
+    uHaze: { value: new THREE.Color(0.2, 0.19, 0.2) },
+    uHazeSun: { value: new THREE.Color(0.9, 0.45, 0.15) },
+    uSunView: { value: new THREE.Vector3(0, 0, -1) },
+    uUpView: { value: new THREE.Vector3(0, 1, 0) },
+    uHazeDensity: { value: 0.02 },
+    uHazeFar: { value: 60 },
+    uHazeStart: { value: 0 },
+    uInvProj: { value: new THREE.Matrix4() },
+  };
+  const pre = pass(prepass, {
+    ...shared,
+    tScene: { value: null },
+    tDepth: { value: null },
+    tSoft: { value: null },
+    uFullTexel: { value: new THREE.Vector2() },
+  });
+  pre.toneMapped = false;
+  const tile = pass(tilemax, { tPre: { value: null }, uTexel: { value: new THREE.Vector2() } });
+  const dof = pass(gather, {
+    tPre: { value: null },
+    tTile: { value: null },
+    uTexel: { value: new THREE.Vector2() },
+    uTileTexel: { value: new THREE.Vector2() },
+    uMaxCoc: shared.uMaxCoc,
+  });
+  const brightMat = pass(bright, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThreshold: { value: 1.6 } });
+  const downMat = pass(down, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
+  const upMat = pass(up, { tSrc: { value: null }, tAdd: { value: null }, uTexel: { value: new THREE.Vector2() } });
+  const visMat = pass(sunVis, { tDepth: { value: null }, uSun: { value: new THREE.Vector2() } });
+  visMat.toneMapped = false;
+  const smoothMat = pass(smooth, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
+  smoothMat.toneMapped = false;
+  // The glints, if any: (x, y, z, strength) per glint.
+  const glintScene = new THREE.Scene();
+  const glintUniforms = {
+    ...shared,
+    tDepth: { value: null },
+    uHalf: { value: new THREE.Vector2(1, 1) },
+    uSun: { value: new THREE.Vector3(0, 1, 0) },
+    uGain: { value: 40 },
+    uColor: { value: new THREE.Color(1, 0.8, 0.6) },
+  };
+  if (glints?.length) {
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+    geo.setIndex([0, 1, 2, 0, 2, 3]);
+    geo.setAttribute("aGlint", new THREE.InstancedBufferAttribute(glints, 4));
+    geo.instanceCount = glints.length / 4;
+    const mesh = new THREE.Mesh(
+      geo,
+      new THREE.ShaderMaterial({
+        uniforms: glintUniforms,
+        vertexShader: glintVertex,
+        fragmentShader: glintFragment,
+        depthTest: false,
+        depthWrite: false,
+        transparent: true,
+        toneMapped: false,
+        // Add light; keep the target's alpha (the blur size) as it is.
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneFactor,
+        blendSrcAlpha: THREE.ZeroFactor,
+        blendDstAlpha: THREE.OneFactor,
+      }),
+    );
+    mesh.frustumCulled = false;
+    glintScene.add(mesh);
+  }
+  const out = pass(composite, {
+    ...shared,
+    tScene: { value: null },
+    tDepth: { value: null },
+    tSoft: { value: null },
+    tBlur: { value: null },
+    tBloom: { value: null },
+    tSunVis: { value: null },
+    uAspect: { value: new THREE.Vector2(1, 1) },
+    uBloom: { value: 0.12 },
+    uSunUv: { value: new THREE.Vector3(0.5, 0.5, 0) },
+    uSunColor: { value: new THREE.Color(1, 0.8, 0.6) },
+    uFlare: { value: 1 },
+    uExposure: { value: 1 },
+    uBalance: { value: new THREE.Vector3(1.04, 1.0, 0.94) },
+    uSaturation: { value: 1.05 },
+    uLift: { value: new THREE.Vector3(0.018, 0.012, 0.006) },
+    uVignette: { value: 0.32 },
+    uGrain: { value: 0.022 },
+    uSeed: { value: 0 },
+  });
+  for (const m of [tile, dof, brightMat, downMat, upMat]) m.toneMapped = false;
+
+  let W = 1;
+  let H = 1;
+  let rt = null;
+  const make = () => {
+    for (const t of Object.values(rt ?? {})) (Array.isArray(t) ? t : [t]).forEach((x) => x.dispose());
+    const depthTexture = new THREE.DepthTexture(W, H);
+    depthTexture.type = THREE.UnsignedIntType;
+    const hw = Math.ceil(W / 2);
+    const hh = Math.ceil(H / 2);
+    rt = {
+      scene: target(W, H, { depthBuffer: true, depthTexture, samples }),
+      soft: target(hw, hh),
+      pre: target(hw, hh),
+      tile: target(Math.ceil(hw / 8), Math.ceil(hh / 8), { type: THREE.HalfFloatType }),
+      blur: target(hw, hh),
+      lens: target(hw, hh),
+      down: [4, 8, 16, 32].map((d) => target(Math.ceil(W / d), Math.ceil(H / d))),
+      up: [4, 8, 16].map((d) => target(Math.ceil(W / d), Math.ceil(H / d))),
+      vis: target(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }),
+    };
+  };
+
+  const draw = (material, dest) => {
+    quad.material = material;
+    renderer.setRenderTarget(dest);
+    renderer.render(fsScene, camera);
+  };
+  const sunNdc = new THREE.Vector3();
+
+  return {
+    get sceneTarget() {
+      return rt.scene;
+    },
+    get softTarget() {
+      return rt.soft;
+    },
+    get width() {
+      return W;
+    },
+    get height() {
+      return H;
+    },
+    setSize(width, height) {
+      if (width === W && height === H && rt) return;
+      W = width;
+      H = height;
+      make();
+    },
+    /**
+     * Render one frame. `drawScene(target)` renders the scene into the HDR
+     * target; `drawSoft(target)` the dust into the half-size one.
+     * lens = { focus, aperture, maxCoc, tilt: [strength, centre, band] }.
+     */
+    render({ drawScene, drawSoft, viewCamera, lens, sun, haze, grade, seed }) {
+      drawScene(rt.scene);
+      shared.uInvProj.value.copy(viewCamera.projectionMatrixInverse);
+      shared.uSunView.value.copy(sun.dir).transformDirection(viewCamera.matrixWorldInverse);
+      shared.uUpView.value.set(0, 1, 0).transformDirection(viewCamera.matrixWorldInverse);
+      if (haze) {
+        shared.uHaze.value.copy(haze.color);
+        shared.uHazeSun.value.copy(haze.sun);
+        shared.uHazeDensity.value = haze.density;
+        shared.uHazeFar.value = haze.far;
+        shared.uHazeStart.value = haze.start ?? 0;
+      }
+      renderer.setRenderTarget(rt.soft);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear(true, false, false);
+      drawSoft(rt.soft);
+      const hw = rt.pre.width;
+      const hh = rt.pre.height;
+      shared.uNear.value = viewCamera.near;
+      shared.uFar.value = viewCamera.far;
+      shared.uFocus.value = lens.focus;
+      // Circle of confusion in half-size pixels, scaled to the frame height so
+      // phone and desktop frames blur alike.
+      shared.uCocScale.value = lens.aperture * hh * 0.022;
+      shared.uMaxCoc.value = Math.max(2, (lens.maxCoc ?? 0.03) * hh);
+      shared.uTilt.value.set(...(lens.tilt ?? [0, 0.5, 1]));
+      pre.uniforms.tScene.value = rt.scene.texture;
+      pre.uniforms.tDepth.value = rt.scene.depthTexture;
+      pre.uniforms.tSoft.value = rt.soft.texture;
+      pre.uniforms.uFullTexel.value.set(1 / W, 1 / H);
+      draw(pre, rt.pre);
+      tile.uniforms.tPre.value = rt.pre.texture;
+      tile.uniforms.uTexel.value.set(1 / hw, 1 / hh);
+      draw(tile, rt.tile);
+      dof.uniforms.tPre.value = rt.pre.texture;
+      dof.uniforms.tTile.value = rt.tile.texture;
+      dof.uniforms.uTexel.value.set(1 / hw, 1 / hh);
+      dof.uniforms.uTileTexel.value.set(1 / rt.tile.width, 1 / rt.tile.height);
+      draw(dof, rt.blur);
+      smoothMat.uniforms.tSrc.value = rt.blur.texture;
+      smoothMat.uniforms.uTexel.value.set(1 / hw, 1 / hh);
+      draw(smoothMat, rt.lens);
+      if (glintScene.children.length) {
+        glintUniforms.tDepth.value = rt.scene.depthTexture;
+        glintUniforms.uHalf.value.set(hw, hh);
+        glintUniforms.uSun.value.copy(sun.dir);
+        glintUniforms.uColor.value.copy(sun.color);
+        if (sun.glints != null) glintUniforms.uGain.value = sun.glints;
+        renderer.setRenderTarget(rt.lens);
+        renderer.render(glintScene, viewCamera);
+      }
+      // Bloom.
+      brightMat.uniforms.tSrc.value = rt.lens.texture;
+      brightMat.uniforms.uTexel.value.set(0.5 / hw, 0.5 / hh);
+      draw(brightMat, rt.down[0]);
+      for (let i = 1; i < rt.down.length; i++) {
+        const src = rt.down[i - 1];
+        downMat.uniforms.tSrc.value = src.texture;
+        downMat.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
+        draw(downMat, rt.down[i]);
+      }
+      let low = rt.down[rt.down.length - 1];
+      for (let i = rt.up.length - 1; i >= 0; i--) {
+        upMat.uniforms.tSrc.value = low.texture;
+        upMat.uniforms.tAdd.value = rt.down[i].texture;
+        upMat.uniforms.uTexel.value.set(1 / low.width, 1 / low.height);
+        draw(upMat, rt.up[i]);
+        low = rt.up[i];
+      }
+      // Where the sun is on (or off) the frame.
+      sunNdc.copy(viewCamera.position).addScaledVector(sun.dir, 1000).project(viewCamera);
+      const facing = viewCamera.getWorldDirection(new THREE.Vector3()).dot(sun.dir);
+      out.uniforms.uSunUv.value.set(sunNdc.x * 0.5 + 0.5, sunNdc.y * 0.5 + 0.5, facing > 0.05 ? Math.min(1, (facing - 0.05) * 4) : 0);
+      visMat.uniforms.tDepth.value = rt.scene.depthTexture;
+      visMat.uniforms.uSun.value.set(out.uniforms.uSunUv.value.x, out.uniforms.uSunUv.value.y);
+      draw(visMat, rt.vis);
+      out.uniforms.tSunVis.value = rt.vis.texture;
+      out.uniforms.uSunColor.value.copy(sun.color);
+      out.uniforms.uAspect.value.set(W / H, 1);
+      out.uniforms.tScene.value = rt.scene.texture;
+      out.uniforms.tDepth.value = rt.scene.depthTexture;
+      out.uniforms.tSoft.value = rt.soft.texture;
+      out.uniforms.tBlur.value = rt.lens.texture;
+      out.uniforms.tBloom.value = rt.up[0].texture;
+      out.uniforms.uSeed.value = seed;
+      if (grade) for (const [key, value] of Object.entries(grade)) {
+        const u = out.uniforms[key];
+        if (!u) continue;
+        if (u.value?.set && Array.isArray(value)) u.value.set(...value);
+        else u.value = value;
+      }
+      draw(out, null);
+    },
+  };
+}
+
+const MOTION_UNIFORM = MOTION.map(([k, a, w]) => new THREE.Vector3(k, a, w));
+
+const particleVertex = /* glsl */ `
+uniform float uTime;
+uniform vec3 uWind;
+uniform vec3 uMotion[5];
+uniform float uPass;
+attribute vec4 aA; // t0, x, y, z
+attribute vec4 aB; // vx, vy, vz, size
+attribute vec4 aC; // growth, life, kind, tint
+varying vec2 vUv;
+varying float vFade;
+varying float vKind;
+varying float vTint;
+varying vec3 vWorld;
+varying float vSize;
+varying float vViewZ;
+void main() {
+  int kind = int(aC.z + 0.5);
+  float age = uTime - aA.x;
+  float life = aC.y;
+  bool soft = kind == 0 || kind == 4;
+  bool want = uPass < 0.5 ? soft : !soft;
+  if (!want || age < 0.0 || age >= life) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    return;
+  }
+  vec3 m = uMotion[kind];
+  float k = m.x;
+  float ek = exp(-k * age);
+  float e = (1.0 - ek) / k;
+  vec3 w = uWind * m.z;
+  float term = m.y / k;
+  vec3 p0 = aA.yzw;
+  vec3 v0 = aB.xyz;
+  vec3 pos = vec3(p0.x + w.x * age + (v0.x - w.x) * e, p0.y + term * age + (v0.y - term) * e, p0.z + w.z * age + (v0.z - w.z) * e);
+  vec3 vel = vec3(w.x + (v0.x - w.x) * ek, term + (v0.y - term) * ek, w.z + (v0.z - w.z) * ek);
+  float f = age / life;
+  float size = aB.w + aC.x * age;
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  vec3 world;
+  if (soft) {
+    float a = aC.w * 6.2831853 + age * (aC.w - 0.5) * 1.4;
+    vec2 cs = vec2(cos(a), sin(a));
+    vec2 q = vec2(position.x * cs.x - position.y * cs.y, position.x * cs.y + position.y * cs.x);
+    world = pos + (right * q.x + up * q.y) * size;
+    vFade = min(1.0, f * 9.0) * pow(1.0 - f, 1.6);
+  } else {
+    // A streak along the motion during a 1/90 s shutter.
+    vec3 toCam = normalize(cameraPosition - pos);
+    vec3 d = vel * (1.0 / 90.0);
+    vec3 along = d - toCam * dot(d, toCam);
+    float len = length(along);
+    vec3 ax = len > 1e-5 ? along / len : right;
+    vec3 ay = normalize(cross(toCam, ax));
+    world = pos + ax * position.x * (size + len * 0.5) + ay * position.y * size;
+    vFade = min(1.0, f * 20.0) * (1.0 - f * f);
+    // Clods that have hit the ground stop showing.
+    if (kind == 1 && vel.y < 0.0 && pos.y < p0.y - 0.02) vFade *= 0.0;
+  }
+  vUv = position.xy * 0.5 + 0.5;
+  vKind = float(kind);
+  vTint = aC.w;
+  vWorld = world;
+  vSize = size;
+  vec4 mv = viewMatrix * vec4(world, 1.0);
+  vViewZ = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const softFragment = /* glsl */ `
+#include <common>
+#include <packing>
+uniform sampler2D tPuff;
+uniform sampler2D tDepth;
+uniform vec2 uRes;
+uniform float uNear;
+uniform float uFar;
+uniform vec3 uSun;
+uniform vec3 uSunColor;
+uniform vec3 uSky;
+uniform vec3 uBounce;
+uniform vec3 uDust;
+uniform float uDensity;
+varying vec2 vUv;
+varying float vFade;
+varying float vKind;
+varying float vTint;
+varying vec3 vWorld;
+varying float vSize;
+varying float vViewZ;
+float hg(float mu, float g) {
+  float g2 = g * g;
+  return (1.0 - g2) / pow(1.0 + g2 - 2.0 * g * mu, 1.5);
+}
+void main() {
+  vec4 puff = texture2D(tPuff, vUv);
+  float a = puff.r * vFade * uDensity * (vKind > 3.5 ? 0.75 : 0.5);
+  if (a < 0.002) discard;
+  float depth = texture2D(tDepth, gl_FragCoord.xy / uRes).x;
+  float sceneZ = -perspectiveDepthToViewZ(depth, uNear, uFar);
+  a *= clamp((sceneZ - vViewZ) / max(0.02, vSize * 0.7), 0.0, 1.0);
+  // Dust right at the lens would only fog the whole frame: thin it out.
+  a *= smoothstep(0.25, 0.9, vViewZ);
+  vec3 ray = normalize(vWorld - cameraPosition);
+  float mu = dot(ray, uSun);
+  // Mostly forward scattering: a plume between the lens and the low sun
+  // glows several times brighter than one beside it.
+  float phase = 0.8 * hg(mu, 0.5) + 0.2 * hg(mu, -0.2);
+  // The lumpy noise in G reads as self-shadowing inside the plume.
+  float self = mix(0.45, 1.0, puff.g);
+  vec3 tint = uDust * mix(0.85, 1.12, vTint);
+  vec3 col = tint * (uSky * 0.42 + uBounce * 0.3 + uSunColor * phase * self * 0.075);
+  gl_FragColor = vec4(col * a, a);
+  #include <colorspace_fragment>
+}`;
+
+const chunkFragment = /* glsl */ `
+uniform vec3 uSun;
+uniform vec3 uSunColor;
+uniform vec3 uSky;
+uniform vec3 uClod;
+uniform vec3 uGrass;
+varying vec2 vUv;
+varying float vFade;
+varying float vKind;
+varying float vTint;
+varying vec3 vWorld;
+varying float vSize;
+varying float vViewZ;
+void main() {
+  vec2 q = vUv * 2.0 - 1.0;
+  float r = length(q);
+  float shape = 1.0 - smoothstep(0.55, 1.0, r);
+  float a = shape * vFade;
+  if (a < 0.02) discard;
+  vec3 ray = normalize(vWorld - cameraPosition);
+  float mu = max(0.0, dot(ray, uSun));
+  vec3 col;
+  if (vKind < 1.5) {
+    // A clod of dirt: lit side and dark side across the streak.
+    float lit = 0.55 + 0.45 * q.y;
+    col = uClod * mix(0.7, 1.2, vTint) * (uSky * 0.35 + uSunColor * 0.22 * lit);
+  } else if (vKind < 2.5) {
+    // Muddy water: mostly sky reflection, a glint when the sun is behind it.
+    col = uSky * 0.35 + uSunColor * (0.05 + pow(mu, 24.0) * 2.5);
+    a *= 0.75;
+  } else {
+    col = uGrass * mix(0.8, 1.3, vTint) * (uSky * 0.35 + uSunColor * (0.18 + pow(mu, 4.0) * 0.6));
+  }
+  gl_FragColor = vec4(col, a);
+  #include <colorspace_fragment>
+}`;
+
+/**
+ * The particle field: one instanced quad per ring-buffer record, drawn in
+ * two passes from the same buffer (soft sprites, then streaks).
+ */
+function createParticleRenderer(particles, puff, lights) {
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  let buffer = null;
+  const bind = (p) => {
+    buffer = new THREE.InstancedInterleavedBuffer(p.data, STRIDE, 1);
+    buffer.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute("aA", new THREE.InterleavedBufferAttribute(buffer, 4, 0));
+    geo.setAttribute("aB", new THREE.InterleavedBufferAttribute(buffer, 4, 4));
+    geo.setAttribute("aC", new THREE.InterleavedBufferAttribute(buffer, 4, 8));
+    geo.instanceCount = p.capacity;
+  };
+  bind(particles);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
+  const common = {
+    uTime: { value: 0 },
+    uWind: { value: new THREE.Vector3(...WIND) },
+    uMotion: { value: MOTION_UNIFORM },
+    uSun: lights.sunDir,
+    uSunColor: lights.sunColor,
+    uSky: lights.sky,
+  };
+  const softMat = new THREE.ShaderMaterial({
+    uniforms: {
+      ...common,
+      uPass: { value: 0 },
+      tPuff: { value: puff },
+      tDepth: { value: null },
+      uRes: { value: new THREE.Vector2(1, 1) },
+      uNear: { value: 0.05 },
+      uFar: { value: 200 },
+      uBounce: lights.bounce,
+      uDust: { value: new THREE.Color(PALETTE.dust) },
+      uDensity: { value: 1 },
+    },
+    vertexShader: particleVertex,
+    fragmentShader: softFragment,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor,
+    blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+  });
+  const chunkMat = new THREE.ShaderMaterial({
+    uniforms: {
+      ...common,
+      uPass: { value: 1 },
+      uClod: { value: new THREE.Color(PALETTE.dirtMid) },
+      uGrass: { value: new THREE.Color("#7d8f3a") },
+    },
+    vertexShader: particleVertex,
+    fragmentShader: chunkFragment,
+    transparent: true,
+    depthWrite: false,
+  });
+  const soft = new THREE.Mesh(geo, softMat);
+  soft.frustumCulled = false;
+  const chunks = new THREE.Mesh(geo, chunkMat);
+  chunks.frustumCulled = false;
+  chunks.renderOrder = 5;
+  let current = particles;
+  let sentHead = particles.head;
+  let sentVersion = particles.version;
+  return {
+    soft,
+    chunks,
+    /** Send new records to the GPU and set the clock. */
+    sync(p, t) {
+      common.uTime.value = t;
+      if (p !== current) {
+        current = p;
+        bind(p);
+        sentHead = p.head;
+        sentVersion = p.version;
+        return;
+      }
+      const fresh = p.version - sentVersion;
+      if (fresh <= 0) return;
+      if (fresh >= p.capacity) buffer.needsUpdate = true;
+      else {
+        const a = sentHead;
+        const b = p.head;
+        if (b > a) buffer.addUpdateRange(a * STRIDE, (b - a) * STRIDE);
+        else {
+          buffer.addUpdateRange(a * STRIDE, (p.capacity - a) * STRIDE);
+          if (b > 0) buffer.addUpdateRange(0, b * STRIDE);
+        }
+        buffer.needsUpdate = true;
+      }
+      sentHead = p.head;
+      sentVersion = p.version;
+    },
+    /** Where the soft pass reads the scene depth and how big its target is. */
+    setDepth(texture, width, height, camera) {
+      softMat.uniforms.tDepth.value = texture;
+      softMat.uniforms.uRes.value.set(width, height);
+      softMat.uniforms.uNear.value = camera.near;
+      softMat.uniforms.uFar.value = camera.far;
+    },
+  };
+}
+
+
+return {createPost,createParticles,createParticleRenderer,spawn,KIND,puffTexture,buildSky,PALETTE,spring};})();
+
+const physics=new RAPIER.World({x:0,y:-9.81,z:0}); physics.timestep=1/180; let rigid=null, collidersBuilt=false;
+const $=id=>document.getElementById(id), V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));let seed=18;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const scene=new T.Scene();scene.background=new T.Color(0x66575c);scene.fog=null;const renderer=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance",stencil:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia("(any-pointer:coarse)").matches?1.15:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.autoClear=false;document.body.prepend(renderer.domElement);const camera=new T.PerspectiveCamera(47,innerWidth/innerHeight,.15,1600);const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.08).texture;scene.environmentIntensity=.45;scene.add(new T.HemisphereLight(0xc4d5f2,0x8c5935,1.0));const sun=new T.DirectionalLight(0xffc48a,4.2);sun.position.set(-75,15.8,-95);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-65,right:65,top:65,bottom:-65,near:1,far:240});sun.shadow.normalBias=.025;sun.shadow.bias=-.00025;scene.add(sun,sun.target);
+// Original HDR lens pipeline; no generic composer or double tone mapping.
+const sunDir=V(-75,15.8,-95).normalize(), sky=RC.buildSky(sunDir,1100);scene.add(sky);
+const softScene=new T.Scene(), post=RC.createPost(renderer,{samples:0});
+const drawSize=new T.Vector2();function resizeLens(){renderer.getDrawingBufferSize(drawSize);post.setSize(drawSize.x,drawSize.y);}resizeLens();
+const grade={uExposure:1.06,uBalance:[1.03,1,.95],uSaturation:1.05,uLift:[.012,.008,.004],uVignette:.25,uGrain:.014,uBloom:.10,uFlare:.35};
+const haze={color:new T.Color('#7E7A80'),sun:new T.Color('#F2A65E'),density:.0014,far:700,start:18};
+const flareColor=new T.Color(RC.PALETTE.sun).multiplyScalar(1.6);
+let effectTime=0,focusDistance=12,focusVelocity=0;
+function drawLens(dt=0){const action=cam>=3&&!picking&&modelReady;camera.updateMatrixWorld();sky.position.copy(camera.position);const subject=pos.clone().add(V(0,.45,0));const ndc=subject.clone().project(camera);const distance=subject.clone().applyMatrix4(camera.matrixWorldInverse).z*-1;const desired=Math.max(camera.near+.2,distance);if(picking||!started){focusDistance=desired;focusVelocity=0;}else [focusDistance,focusVelocity]=RC.spring(focusDistance,focusVelocity,desired,6,dt);particleRenderer.setDepth(post.sceneTarget.depthTexture,post.softTarget.width,post.softTarget.height,camera);post.render({drawScene(target){renderer.setRenderTarget(target);renderer.setClearColor(0x000000,1);renderer.clear();renderer.render(scene,camera);},drawSoft(){renderer.render(softScene,camera);},viewCamera:camera,lens:{focus:Math.max(.5,focusDistance),aperture:picking||action?0:cam===0?.58:cam===1?1.05:.35,maxCoc:.023,tilt:[picking||action?0:.12,clamp(ndc.y*.5+.5,.2,.8),.22]},sun:{dir:sunDir,color:flareColor},haze,grade,seed:Math.floor(effectTime*24)%997});}
+
+// Imported stadium: exact triangle height queries using spatial bins. No procedural ramps.
+const stadiumURL='https://pub-a56d70d158b1414d83c3856ea210601c.r2.dev/Cars/'+'Monster-Truck-Track.glb';
+let trackReady=false,spawn=V(0,2,0),arenaBounds=null,grid=new Map(),cell=3,floorY=0,spawnGround=0,stadiumRoot=null;
+// Keep all vertical layers. Never use the highest triangle regardless of altitude.
+function layers(x,z){const list=grid.get(Math.floor(x/cell)+','+Math.floor(z/cell));let out=[];if(list)for(const t of list){const dx=x-t[0],dz=z-t[2],u=(dz*(t[3]-t[0])-dx*(t[5]-t[2]))*t[9],v=(dx*(t[8]-t[2])-dz*(t[6]-t[0]))*t[9];if(u>=-1e-5&&v>=-1e-5&&u+v<=1.00001)out.push(t[1]+v*(t[4]-t[1])+u*(t[7]-t[1]));}return out.sort((a,b)=>a-b);}
+function height(x,z,ceiling=pos.y+.35){let h=-Infinity;for(const y of layers(x,z))if(y<=ceiling)h=y;return Number.isFinite(h)?h:floorY-20;}
+function buildCollision(root){stadiumRoot=root;root.updateMatrixWorld(true);const excluded=/sky(?:box|dome|sphere)?|background|cloud|atmosphere/i;let boxes=[];root.traverse(o=>{if(!o.isMesh)return;let names=[];for(let n=o;n;n=n.parent)names.push(n.name);if(names.some(n=>excluded.test(n))){o.userData.noCollision=true;o.visible=false;return;}let box=new T.Box3().setFromObject(o);if(!box.isEmpty())boxes.push({o,box,c:box.getCenter(V()),s:box.getSize(V())});});if(!boxes.length)throw Error('No arena meshes');let bounds=new T.Box3();for(const e of boxes)bounds.union(e.box);let size=bounds.getSize(V());
+// Infer the arena footprint from the mesh population rather than a distant backdrop.
+let core=new T.Box3();const sorted=(axis)=>boxes.map(e=>e.c[axis]).sort((a,b)=>a-b);if(boxes.length>=12){let xs=sorted('x'),zs=sorted('z'),lo=Math.floor(boxes.length*.08),hi=boxes.length-1-lo;for(const e of boxes)if(e.c.x>=xs[lo]&&e.c.x<=xs[hi]&&e.c.z>=zs[lo]&&e.c.z<=zs[hi]&&e.s.x<size.x*.85&&e.s.z<size.z*.85)core.union(e.box);}if(core.isEmpty())core.copy(bounds);let cs=core.getSize(V());let span=Math.max(cs.x,cs.z);if(!(span>0))throw Error('Invalid stadium dimensions');let scale=300/span;let center=core.getCenter(V());root.scale.multiplyScalar(scale);root.position.multiplyScalar(scale).add(V(-center.x*scale,-core.min.y*scale,-center.z*scale));root.updateMatrixWorld(true);arenaBounds=new T.Box3().setFromObject(root);floorY=arenaBounds.min.y;cell=6;grid.clear();let A=V(),B=V(),C=V(),n=V(),ab=V(),ac=V();root.traverse(o=>{if(!o.isMesh||o.userData.noCollision)return;o.castShadow=o.receiveShadow=true;let g=o.geometry,p=g.attributes.position,idx=g.index;if(!p)return;let count=idx?idx.count:p.count;for(let i=0;i+2<count;i+=3){A.fromBufferAttribute(p,idx?idx.getX(i):i).applyMatrix4(o.matrixWorld);B.fromBufferAttribute(p,idx?idx.getX(i+1):i+1).applyMatrix4(o.matrixWorld);C.fromBufferAttribute(p,idx?idx.getX(i+2):i+2).applyMatrix4(o.matrixWorld);ab.subVectors(B,A);ac.subVectors(C,A);n.crossVectors(ab,ac);let det=ab.x*ac.z-ab.z*ac.x;if(Math.abs(det)<1e-7||Math.abs(n.y)/n.length()<.18)continue;let t=[A.x,A.y,A.z,B.x,B.y,B.z,C.x,C.y,C.z,1/det];let x0=Math.max(-70,Math.floor(Math.min(A.x,B.x,C.x)/cell)),x1=Math.min(70,Math.floor(Math.max(A.x,B.x,C.x)/cell)),z0=Math.max(-70,Math.floor(Math.min(A.z,B.z,C.z)/cell)),z1=Math.min(70,Math.floor(Math.max(A.z,B.z,C.z)/cell));for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){let key=x+','+z;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(t);}}});if(!grid.size)throw Error('No drivable stadium triangles');// Build real static triangle colliders in the same world coordinates as the visible arena.
+root.traverse(o=>{if(!o.isMesh||o.userData.noCollision||!o.visible)return;const p=o.geometry.attributes.position;if(!p)return;const vertices=new Float32Array(p.count*3),v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);vertices.set(v.toArray(),i*3);}const source=o.geometry.index;const indices=new Uint32Array(source?source.count:p.count);for(let i=0;i<indices.length;i++)indices[i]=source?source.getX(i):i; if(indices.length>=3)physics.createCollider(RAPIER.ColliderDesc.trimesh(vertices,indices,RAPIER.TriMeshFlags?.FIX_INTERNAL_EDGES ?? 0).setFriction(.65).setRestitution(.02));});physics.step();collidersBuilt=true;trackReady=true;
+let best=Infinity;for(let x=-120;x<=120;x+=6)for(let z=-120;z<=120;z+=6){let ys=layers(x,z);for(const h of ys){if(h < -8 || h>15)continue;let spread=0,valid=true;for(let dx of [-2,2])for(let dz of [-2,2]){let near=height(x+dx,z+dz,h+.7);if(near<h-.7){valid=false;break;}spread=Math.max(spread,Math.abs(near-h));}if(!valid)continue;let cost=spread*40+Math.hypot(x,z)*.045+Math.abs(h)*.45;if(cost<best){best=cost;spawnGround=h;spawn.set(x,h+rideHeight(),z);}}}if(!Number.isFinite(best)){spawnGround=height(0,0,Infinity);spawn.set(0,spawnGround+rideHeight(),0);}console.info('Arena scale',scale,'spawn',spawn.toArray(),'core',cs.toArray());}
+// Manual spawn selection is available when an imported asset has unusual geometry.
+let picking=false,pickZoom=220,pickCenter=V();const ray=new T.Raycaster();function selectMode(){if(!trackReady)return;picking=!picking;pickCenter.set(spawn.x,spawnGround,spawn.z);$('message').textContent=picking?'Click the dirt track to place the truck · scroll to zoom · WASD pans · V exits':'';}
+renderer.domElement.addEventListener('wheel',e=>{if(picking){e.preventDefault();pickZoom=clamp(pickZoom*Math.exp(e.deltaY*.001),12,850);}}, {passive:false});renderer.domElement.addEventListener('pointerdown',e=>{if(!picking)return;const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const hits=ray.intersectObject(stadiumRoot,true).filter(h=>h.object.visible&&!h.object.userData.noCollision);for(const h of hits){const n=h.face?.normal.clone().transformDirection(h.object.matrixWorld);if(!n||Math.abs(n.y)<.5)continue;const y=height(h.point.x,h.point.z,h.point.y+.15);if(Math.abs(y-h.point.y)>.3)continue;spawnGround=y;spawn.set(h.point.x,y+rideHeight(),h.point.z);picking=false;reset();$('message').textContent='';break;}});
+// Four individual suspension corners. Mass and moments of inertia are in SI units.
+const body=new T.Group();scene.add(body);const mass=4500,I=V(8700,11000,6800),pos=V(0,2,-20),vel=V(),q=new T.Quaternion(),omega=V();let wheels=[],modelReady=false;const actionMounts=[];const chassis=new T.Group();body.add(chassis);const fallback=new T.Group();chassis.add(fallback);fallback.visible=false;const mat=new T.MeshStandardMaterial({color:0xc64f20,metalness:.45,roughness:.28});function localBox(g,w,h,d,x,y,z,m){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o;}localBox(fallback,2.5,.8,4.6,0,.35,0,mat);localBox(fallback,2.3,.9,1.8,0,1,-.1,mat);localBox(fallback,2.2,.5,1.83,0,1.18,-.1,new T.MeshStandardMaterial({color:0x26343b,metalness:.5,roughness:.2}));
+const rubber=new T.MeshStandardMaterial({color:0x201e1b,roughness:.92}),steel=new T.MeshStandardMaterial({color:0x9b9b92,metalness:.8,roughness:.32}),springMat=new T.MeshStandardMaterial({color:0xc66a20,metalness:.6,roughness:.38});let radius=.86,halfTrack=1.5,halfBase=1.65,rest=.95;
+// Effective wheel rates for the existing 4500 kg C10, not donor shock dyno data.
+const trophy={front:{travel:.66,rate:44000,progressive:105000,compression:6500,rebound:9000,bar:18500},rear:{travel:.79,rate:39000,progressive:95000,compression:5800,rebound:8300,bar:12500},cg:-.38};
+function axleTune(w){return w.isRear?trophy.rear:trophy.front;}
+function suspensionRange(w){const a=axleTune(w);return {min:rest-a.travel*.5,max:rest+a.travel*.5};}
+function springLoad(a,x){return a.rate*x+a.progressive*Math.max(0,x-a.travel*.40)**2/a.travel;}
+function staticCompression(a){let lo=0,hi=a.travel;for(let i=0;i<32;i++){let m=(lo+hi)/2;if(springLoad(a,m)<mass*9.81/4)lo=m;else hi=m;}return (lo+hi)/2;}
+function wheelLoad(a,raw,range,velocity){const x=clamp(range.max-raw,0,a.travel),v=clamp(velocity,-8,10);const zone=clamp((x/a.travel-.55)/.45,0,1);const base=v>=0?a.compression:a.rebound;const damping=base*(1+1.5*zone*zone)*v/(1+Math.abs(v)*.19);const stop=Math.max(0,x-a.travel*.82);const bump=260000*stop*stop/a.travel+220000*Math.max(0,range.min-raw);return clamp(springLoad(a,x)+damping+bump,0,85000);}
+function barPair(left,right,rate){const delta=clamp(rate*(left.compression-right.compression),-Math.min(left.load,8000),Math.min(right.load,8000));left.load+=delta;right.load-=delta;}
+
+function makeWheel(x,z){let root=new T.Group(),steer=new T.Group(),spin=new T.Group();body.add(root);root.visible=false;root.add(steer);steer.add(spin);let tire=new T.Mesh(new T.CylinderGeometry(radius,radius,.77,32),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;spin.add(tire);let rim=new T.Mesh(new T.CylinderGeometry(.43,.43,.81,24),steel);rim.rotation.z=Math.PI/2;spin.add(rim);for(let i=0;i<22;i++){let a=i*Math.PI*2/22;for(let side of [-1,1]){let lug=localBox(spin,.39,.11,.20,side*.19,Math.cos(a)*radius,Math.sin(a)*radius,rubber);lug.rotation.x=a;lug.rotation.y=side*.35;}}let shock=new T.Group();body.add(shock);shock.visible=false;let rod=new T.Mesh(new T.CylinderGeometry(.065,.065,1,12),steel);shock.add(rod);let helix=[];for(let i=0;i<=160;i++){let a=i/160*Math.PI*16;helix.push(V(Math.cos(a)*.13,i/160-.5,Math.sin(a)*.13));}let coil=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(helix),160,.028,6,false),springMat);shock.add(coil);let arm=new T.Mesh(new T.CylinderGeometry(.065,.065,1,10),steel);body.add(arm);arm.visible=false;return{x,z,root,steer,spin,shock,arm,len:rest,load:0,angle:0,contact:false};}
+for(let z of [halfBase,-halfBase])for(let x of [-halfTrack,halfTrack])wheels.push(Object.assign(makeWheel(x,z),{isRear:z<0,angular:0,driveTorque:0,tractionForce:0}));
+// Import actual asset; use its wheel mesh bounding boxes to extract four independent hubs.
+const draco=new DRACOLoader();draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/gltf/');const loader=new GLTFLoader();loader.setDRACOLoader(draco);
+const truckURL='https://pub-a56d70d158b1414d83c3856ea210601c.r2.dev/Cars/C10-Truck.glb';loader.load(truckURL,g=>{try{let model=g.scene;model.updateWorldMatrix(true,true);let groups=['FL','FR','BL','BR'].map(n=>model.getObjectByName('wheel_'+n+'_pivot'));if(groups.some(x=>!x))throw Error('Missing wheel pivots');let bounds=groups.map(n=>new T.Box3().setFromObject(n)),centers=bounds.map(b=>b.getCenter(V())),center=centers.reduce((a,b)=>a.add(b),V()).multiplyScalar(.25);let front=centers[0].clone().add(centers[1]).sub(centers[2]).sub(centers[3]);let yaw=-Math.atan2(front.x,front.z),rot=new T.Matrix4().makeRotationY(yaw);let rr=bounds.reduce((a,b)=>a+(b.max.y-b.min.y)/2,0)/4,scale=radius/rr;if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid wheel dimensions');let matrixAt=p=>rot.clone().multiply(new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z));let copyMesh=(o,out,transform)=>{let m=o.clone();m.matrixAutoUpdate=false;m.matrix.copy(transform.clone().multiply(o.matrixWorld));m.castShadow=m.receiveShadow=true;out.add(m);};let data=groups.map((g,i)=>{let out=new T.Group();g.traverse(o=>{if(o.isMesh)copyMesh(o,out,matrixAt(centers[i]));});return out;});let staticModel=new T.Group();model.traverse(o=>{if(o.isMesh&&!groups.some(g=>{let n=o;while(n){if(n===g)return true;n=n.parent;}return false;}))copyMesh(o,staticModel,matrixAt(center));});staticModel.scale.setScalar(scale);staticModel.position.y=-rest;chassis.add(staticModel);
+// Lens positions are derived from the actual two GoPro glass meshes in the C10.
+const lensNodes=['Front Glass_H11Mini_2_0','Front Glass_H11Mini_2_0.001'];
+const fallbackLens=[V(.65,2.663,-.630),V(1.469,1.589,.402)];
+for(let i=0;i<2;i++){const lens=model.getObjectByName(lensNodes[i]);const raw=lens?new T.Box3().setFromObject(lens).getCenter(V()):fallbackLens[i];const anchor=raw.clone().sub(center).applyMatrix4(rot).multiplyScalar(scale);anchor.y-=rest;actionMounts[i]=anchor;}
+for(let i=0;i<4;i++){let target=centers[i].clone().sub(center).applyMatrix4(rot).multiplyScalar(scale),w=wheels[i];w.x=target.x;w.z=target.z;w.isRear=i>=2;w.spin.clear();data[i].scale.setScalar(scale);w.spin.add(data[i]);w.root.visible=w.shock.visible=w.arm.visible=true;}modelReady=true;if(trackReady)reset();if(trackReady)$('message').textContent='';}catch(e){$('message').textContent='C10 GLB rig failed — see browser console';console.error(e);}},undefined,e=>{$('message').textContent='C10 GLB load failed — check internet connection and browser console';console.error(e);});
+const keys={};let debug=false;let paused=false,cam=0,score=0,air=0,best=0,contactCount=0,steering=0,driveDirection=1;let rearWheelDrive=false;function driveShare(isRear,rwd){return rwd?(isRear?2:0):1;}
+// Wheel rotational dynamics: engine torque accelerates the wheel, contact
+// reaction torque slows it. Combined slip shares a single friction budget.
+function tireStep(w, longitudinal, side, load, command, direction, speed, dt, rwd, radius){
+ const inertia=220, share=driveShare(w.isRear,rwd), limit=Math.max(0,load*.91);
+ const driveForce=command.power*share*direction*(direction>0?9500:8500)*clamp(1-Math.max(0,speed*direction)/(direction>0?32:12),0,1);
+ let angular=Number.isFinite(w.angular)?w.angular:longitudinal/radius;
+ const motorTorque=driveForce*radius;
+ let brakeTorque=0;
+ if(command.braking){const sign=Math.abs(angular)>.05?Math.sign(angular):Math.sign(longitudinal);brakeTorque=sign*Math.min(17000*radius,Math.abs(angular)*inertia/dt);}
+ angular+=(motorTorque-brakeTorque)*dt/inertia;
+ const slipSpeed=angular*radius-longitudinal;
+ const desiredX=slipSpeed*18000;
+ const desiredY=-side*9500;
+ const combined=Math.hypot(desiredX,desiredY), fraction=combined>limit&&combined>0?limit/combined:1;
+ const fx=desiredX*fraction,fy=desiredY*fraction;
+ angular-=fx*radius*dt/inertia;
+ // Bearing resistance only; undriven wheels roll freely rather than receiving engine torque.
+ angular*=Math.exp(-.045*dt);
+ w.angular=clamp(angular,-100,100);w.driveTorque=motorTorque;w.tractionForce=fx;
+ w.slip=clamp(Math.hypot(slipSpeed,side)/5,0,1);
+ return {fx,fy};
+}function modeLabel(){return rearWheelDrive?'2WD / RWD · FRONT STEER':'4WD / 4WS';}
+function syncDriveMode(){const b=$('drivetrain');b.setAttribute('aria-pressed',String(rearWheelDrive));b.setAttribute('aria-label',modeLabel()+' active; toggle drive and steering');b.title=modeLabel()+' (T to toggle)';$('driveMode').textContent=modeLabel();}
+function toggleDriveMode(){rearWheelDrive=!rearWheelDrive;for(const w of wheels){w.driveTorque=0;}syncDriveMode();}
+function rideHeight(){return radius+rest+((trophy.front.travel+trophy.rear.travel)*.5-staticCompression(trophy.front)-staticCompression(trophy.rear))*.5;}
+function createRigid(){if(rigid||!modelReady||!collidersBuilt)return;rigid=physics.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(spawn.x,spawn.y,spawn.z).setLinearDamping(.08).setAngularDamping(.50).setCcdEnabled(true).setCanSleep(false));
+// The main chassis and four full-bump tyre stops are genuine colliders. The
+// suspension forces carry the weight in ordinary driving; stops engage only at full bump.
+const hx=Math.max(.7,Math.min(...wheels.map(w=>Math.abs(w.x)))*.77),hz=Math.max(1.2,Math.max(...wheels.map(w=>Math.abs(w.z)))*1.16);
+physics.createCollider(RAPIER.ColliderDesc.roundCuboid(hx*.90,.40,hz*.90,.12).setTranslation(0,.30,0).setMass(0).setFriction(.22).setRestitution(.03),rigid);
+// No fixed wheel colliders: suspension bump stops are handled by the progressive spring.
+// A rounded chassis remains responsible for physical body impacts.
+rigid.setAdditionalMassProperties(mass,V(0,trophy.cg,0),I,new T.Quaternion(),true);rigid.recomputeMassPropertiesFromColliders();}
+function reset(){createRigid();pos.copy(spawn);pos.y=spawnGround+rideHeight()+.03;vel.set(0,0,0);omega.set(0,0,0);q.identity();air=0;contactCount=0;steering=0;driveDirection=1;for(let w of wheels){w.len=suspensionRange(w).max-staticCompression(axleTune(w));w.load=0;w.filteredLoad=0;w.contact=false;w.patch=null;w.lastMark=null;w.dustAcc=0;w.angle=0;w.angular=0;w.driveTorque=0;w.tractionForce=0;}if(rigid){rigid.setTranslation(pos,true);rigid.setRotation(q,true);rigid.setLinvel(vel,true);rigid.setAngvel(omega,true);rigid.resetForces(true);rigid.resetTorques(true);}};reset();loader.load(stadiumURL,g=>{try{buildCollision(g.scene);scene.add(g.scene);reset();if(modelReady)$('message').textContent='';}catch(e){trackReady=false;$('message').textContent='Stadium collision setup failed — see console';console.error(e);}},undefined,e=>{$('message').textContent='Stadium GLB load failed — check R2 CORS / network';console.error(e);});// Two throttle banks, eight RPM samples per bank, plus limiter.
+const audioBase='https://pub-a56d70d158b1414d83c3856ea210601c.r2.dev/Cars/2017%20BMW%20M5%20F10%20S63B44%20(Naturally%20Aspirated%204.4L%20V8)/';const rpmBands=[1200,2007,3018,4097,5028,6017,7060,8067];let acoustics,audio,sound=false,voices=[],master,loadingAudio=false,rpm=1200,gear=1,loadBlend=0,engineOsc,engineOsc2,synthGain,attemptedAudio=false;
+function stadiumAcoustics(ctx,bus){
+ const dry=ctx.createGain(),wet=ctx.createGain(),pre=ctx.createDelay(.2),verb=ctx.createConvolver(),low=ctx.createBiquadFilter(),high=ctx.createBiquadFilter(),lim=ctx.createDynamicsCompressor();
+ dry.gain.value=.82;wet.gain.value=.48;pre.delayTime.value=.038;
+ low.type='lowpass';low.frequency.value=3900;high.type='highpass';high.frequency.value=85;
+ lim.threshold.value=-13;lim.knee.value=18;lim.ratio.value=4;lim.attack.value=.008;lim.release.value=.23;
+ const sr=ctx.sampleRate,duration=2.8,n=Math.ceil(sr*duration),ir=ctx.createBuffer(2,n,sr);
+ let state=98123;const noise=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296*2-1;};
+ for(let ch=0;ch<2;ch++){
+  const data=ir.getChannelData(ch);let lp=0;
+  for(let i=0;i<n;i++){const t=i/sr;lp+=.38*(noise()-lp);const attack=Math.min(1,t/.065);data[i]=lp*attack*Math.exp(-6.9078*t/2.35)*.34;}
+  for(const [time,gain] of [[.026,.62],[.054,.43],[.091,.32],[.143,.24],[.218,.16]]){
+   const index=Math.round((time+ch*.007)*sr);for(let j=0;j<Math.round(sr*.003);j++)if(index+j<n)data[index+j]+=gain*noise()*Math.exp(-j/(sr*.0007));
+  }
+ }
+ verb.buffer=ir;bus.connect(dry);dry.connect(lim);bus.connect(pre);pre.connect(high);high.connect(verb);verb.connect(low);low.connect(wet);wet.connect(lim);const output=ctx.createGain();output.gain.value=1;lim.connect(output);output.connect(ctx.destination);
+ return {dry,wet,verb,lim,output};
+}
+function audioLabel(){const b=$('mute');b.dataset.sound=!sound?'off':loadingAudio?'loading':'on';b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',!sound?'Sound off':loadingAudio?'Audio loading':voices.length?'Sound on, '+voices.length+' samples':'Synth sound on');}
+async function enableSound(){
+ sound=true;
+ try{
+ if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=0;acoustics=stadiumAcoustics(audio,master);synthGain=audio.createGain();synthGain.gain.value=.16;const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=550;synthGain.connect(filter);filter.connect(master);engineOsc=audio.createOscillator();engineOsc.type='sawtooth';engineOsc2=audio.createOscillator();engineOsc2.type='triangle';engineOsc.connect(synthGain);engineOsc2.connect(synthGain);engineOsc.start();engineOsc2.start();}
+ await audio.resume();audioLabel();if(attemptedAudio)return;attemptedAudio=true;loadingAudio=true;audioLabel();
+ const names=['off','on'].flatMap(bank=>rpmBands.map(r=>({bank,r,name:'engs63_'+bank+'_'+r+'.mp3'}))).concat([{bank:'limiter',r:8067,name:'engs63_limiter.mp3'}]);
+ await Promise.all(names.map(async d=>{try{const res=await fetch(audioBase+d.name,{signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error(res.status);const buffer=await audio.decodeAudioData(await res.arrayBuffer());const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(master);source.start();voices.push({...d,source,gain});}catch(e){console.warn('Engine sample failed',d.name,e);}}));
+ loadingAudio=false;audioLabel();
+ }catch(e){sound=false;$('mute').dataset.sound='error';$('mute').setAttribute('aria-label','Audio error');console.error(e);}
+}
+function toggleSound(){if(sound){sound=false;audioLabel();}else enableSound();}
+function unlockDrivingAudio(){if(!audio&&!attemptedAudio)enableSound();else if(sound&&audio?.state==='suspended')audio.resume().catch(console.warn);}
+function engineUpdate(dt){const speed=Math.abs(vel.dot(V(0,0,1).applyQuaternion(q))),throttle=+(keys.w||keys.arrowup||keys.s||keys.arrowdown||false);let ratios=[1,.70,.49,.35,.26];const drivenSpeed=Math.max(speed,...wheels.filter(w=>driveShare(w.isRear,rearWheelDrive)>0).map(w=>Math.abs(w.angular||0)*radius));let target=1200+drivenSpeed*510*ratios[gear-1];if(target>7900&&gear<5&&contactCount){gear++;target=1200+drivenSpeed*510*ratios[gear-1];}else if(target<3100&&gear>1){gear--;target=1200+drivenSpeed*510*ratios[gear-1];}if(!contactCount&&throttle)target=8067;rpm+=(clamp(target+throttle*550,1200,8250)-rpm)*(1-Math.exp(-dt*7));loadBlend+=(throttle-loadBlend)*(1-Math.exp(-dt*8));if(!audio)return;const now=audio.currentTime;acoustics.output.gain.setTargetAtTime(sound&&!paused?1:0,now,.035);master.gain.setTargetAtTime(sound&&!paused&&trackReady&&modelReady?.75:0,now,.09);const hasOn=voices.some(v=>v.bank==='on'),hasOff=voices.some(v=>v.bank==='off');engineOsc.frequency.setTargetAtTime(rpm/15,now,.05);engineOsc2.frequency.setTargetAtTime(rpm/30,now,.05);synthGain.gain.setTargetAtTime(hasOn&&hasOff?0:hasOn? .15*(1-loadBlend):hasOff?.15*loadBlend:.15,now,.08);let limiter=voices.some(v=>v.bank==='limiter')?clamp((rpm-7850)/350,0,1)*loadBlend:0;for(let bank of ['off','on']){let group=voices.filter(v=>v.bank===bank).sort((a,b)=>a.r-b.r);let hi=group.findIndex(v=>v.r>=rpm);if(hi<0)hi=group.length-1;let lo=Math.max(0,hi-1);let t=hi>lo?clamp((rpm-group[lo].r)/(group[hi].r-group[lo].r),0,1):0;for(let i=0;i<group.length;i++){let v=group[i],weight=hi===lo?(i===hi?1:0):i===lo?Math.cos(t*Math.PI/2):i===hi?Math.sin(t*Math.PI/2):0;v.source.playbackRate.setTargetAtTime(clamp(rpm/v.r,.5,2),now,.06);v.gain.gain.setTargetAtTime(weight*Math.sqrt(bank==='on'?loadBlend:1-loadBlend)*(1-limiter),now,.055);}}for(let v of voices.filter(v=>v.bank==='limiter'))v.gain.gain.setTargetAtTime(limiter,now,.045);}
+addEventListener('keydown',e=>{let key=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key))e.preventDefault();keys[key]=true;if(['w','s','a','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key))unlockDrivingAudio();if(!e.repeat){if(key==='r')reset();if(key==='h')debug=!debug;if(key==='v')selectMode();if(key==='c')cam=(cam+1)%5;if(key==='p')paused=!paused;if(key==='m')toggleSound();if(key==='t'){e.preventDefault();toggleDriveMode();}}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(let k in keys)keys[k]=false;});$('reset').onclick=reset;$('place').onclick=selectMode;$('cam').onclick=()=>cam=(cam+1)%5;$('mute').onclick=toggleSound;$('drivetrain').onclick=toggleDriveMode;syncDriveMode();// Multi-pointer input: each finger owns its own control until released.
+const touchMedia=matchMedia('(any-pointer: coarse)');function syncTouch(){document.body.classList.toggle('touch-ui',touchMedia.matches||navigator.maxTouchPoints>0);}syncTouch();touchMedia.addEventListener?.('change',syncTouch);
+const heldPointers=new Map();function releasePointer(id){const b=heldPointers.get(id);if(!b)return;heldPointers.delete(id);const stillHeld=[...heldPointers.values()].some(x=>x.dataset.key===b.dataset.key);keys[b.dataset.key]=stillHeld;b.classList.toggle('held',stillHeld);}
+function clearTouch(){for(const id of [...heldPointers.keys()])releasePointer(id);for(const k in keys)keys[k]=false;}
+document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='mouse'&&e.button!==0)return;heldPointers.set(e.pointerId,b);b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true;b.classList.add('held');unlockDrivingAudio();});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>releasePointer(e.pointerId));});
+addEventListener('pointerup',e=>releasePointer(e.pointerId));addEventListener('pointercancel',e=>releasePointer(e.pointerId));addEventListener('blur',clearTouch);addEventListener('pagehide',clearTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTouch();});document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('dragstart',e=>e.preventDefault());$('pause').onclick=()=>{paused=!paused;clearTouch();$('pause').setAttribute('aria-pressed',String(paused));};
+$('bars').innerHTML=wheels.map((w,i)=>`<small>${['FL','FR','RL','RR'][i]}</small><div class=bar><i id=b${i}></i></div>`).join('');
+// All angular and linear integration, impact response and chassis collision
+// are owned by Rapier. Four independent suspension rays supply tyre forces.
+function resolveDrive(forward,reverse,handbrake,speed,direction){
+ if(handbrake||forward&&reverse)return {direction,power:0,braking:true};
+ const wanted=forward?1:reverse?-1:0;
+ if(!wanted)return {direction,power:0,braking:false};
+ if(speed*wanted<-.65)return {direction,power:0,braking:true};
+ return {direction:wanted,power:1,braking:false};
+}
+// Counter-phase four-wheel steering at low speed, gradually disabled at speed.
+function wheelSteer(w,speed){return !w.isRear?steering:rearWheelDrive?0:-steering*.60*clamp(1-speed/13,0,1);}
+// Sample a footprint instead of trusting a single triangle edge. All distances
+// are measured along the same suspension direction; no height-map snapping.
+function treadContact(mount,down,up,forward,right,maxLen){
+ const hits=[];
+ for(const [a,b] of [[0,0],[.30,0],[-.30,0],[0,.22],[0,-.22]]){
+  const start=mount.clone().addScaledVector(forward,a*radius).addScaledVector(right,b*radius);
+  const max=maxLen+radius*1.65+.08;
+  let passed=0;
+  for(let attempt=0;attempt<4&&passed<max;attempt++){
+   const origin=start.clone().addScaledVector(down,passed);
+   const hit=physics.castRayAndGetNormal(new RAPIER.Ray(origin,down),max-passed,false,undefined,undefined,undefined,rigid);
+   if(!hit)break;
+   const d=hit.timeOfImpact??hit.toi;if(!Number.isFinite(d))break;
+   const normal=V(hit.normal.x,hit.normal.y,hit.normal.z);
+   if(normal.dot(up)<0)normal.negate();
+   const total=passed+d, alignment=normal.dot(up);
+   if(alignment>=.52&&normal.y>=.25){
+    const raw=total-radius/Math.max(.65,alignment);
+    if(raw<=maxLen+.025)hits.push({raw,normal,patch:start.clone().addScaledVector(down,total)});
+    break;
+   }
+   passed=total+.025;
+  }
+ }
+ if(!hits.length)return null;
+ hits.sort((a,b)=>a.raw-b.raw);
+ // Median suppresses isolated protruding faces; keep legitimate ramp contact.
+ const median=hits[Math.floor(hits.length/2)],near=hits.filter(h=>Math.abs(h.raw-median.raw)<radius*.20);
+ const normal=V(),patch=V();let raw=0;
+ for(const h of near){normal.add(h.normal);patch.add(h.patch);raw+=h.raw;}
+ return {raw:raw/near.length,normal:normal.normalize(),patch:patch.multiplyScalar(1/near.length)};
+}
+function step(dt){if(!rigid)return;rigid.resetForces(true);rigid.resetTorques(true);
+const up=V(0,1,0).applyQuaternion(q),forward=V(0,0,1).applyQuaternion(q),right=V(1,0,0).applyQuaternion(q),down=up.clone().negate();
+const speed=vel.dot(forward),throttle=+(keys.w||keys.arrowup||false),brake=+(keys.s||keys.arrowdown||false),input=+(keys.a||keys.arrowleft||false)- +(keys.d||keys.arrowright||false);
+// Direction changes are latched at chassis level, not at individual tyres.
+const command=resolveDrive(throttle,brake,!!keys[' '],speed,driveDirection);driveDirection=command.direction;
+steering+=(input*.75/(1+Math.pow(Math.abs(speed)/9,1.5))-steering)*(1-Math.exp(-dt*11));const prev=contactCount;contactCount=0;
+// First resolve all contacts, then apply axle coupling before tire forces.
+const com=pos.clone().addScaledVector(up,trophy.cg);
+for(const w of wheels){const range=suspensionRange(w),mount=V(w.x,0,w.z).applyQuaternion(q).add(pos);w.load=0;w.contact=false;w.patch=null;w.len=range.max;w.compression=0;w.mount=mount;
+const hit=treadContact(mount,down,up,forward,right,range.max);
+if(!hit){w.filteredLoad=0;continue;}
+const {raw,normal,patch}=hit;w.len=clamp(raw,range.min,range.max);w.compression=range.max-w.len;
+const pointVel=vel.clone().add(omega.clone().cross(patch.clone().sub(com)));
+const mountVel=vel.clone().add(omega.clone().cross(mount.clone().sub(com)));
+const compressionSpeed=-mountVel.dot(normal)/Math.max(.52,normal.dot(up));
+const targetLoad=wheelLoad(axleTune(w),raw,range,compressionSpeed);
+w.filteredLoad=(w.filteredLoad??0)+(targetLoad-(w.filteredLoad??0))*(1-Math.exp(-dt*100));
+w.load=w.filteredLoad;w.patch=patch;w.groundNormal=normal;w.pointVel=pointVel;w.contact=true;}
+// Sway bars resist differential compression without adding total axle support.
+for(const [i,j,tune] of [[0,1,trophy.front],[2,3,trophy.rear]]){const l=wheels[i],r=wheels[j];if(l.contact&&r.contact)barPair(l,r,tune.bar);}
+for(const w of wheels){if(!w.contact||w.load<=1){w.contact=false;w.load=0;tireStep(w,(w.angular||0)*radius,0,0,command,driveDirection,speed,dt,rearWheelDrive,radius);w.angle+=w.angular*dt;continue;}
+contactCount++;const normal=w.groundNormal,patch=w.patch,pointVel=w.pointVel;
+// Ground-normal support avoids lateral jacking from a tilted suspension axis.
+rigid.addForceAtPoint(normal.clone().multiplyScalar(w.load/Math.max(.65,normal.dot(up))),w.mount,true);
+const steer=wheelSteer(w,Math.abs(speed)),dir=forward.clone().multiplyScalar(Math.cos(steer)).addScaledVector(right,Math.sin(steer));dir.addScaledVector(normal,-dir.dot(normal)).normalize();const lateral=normal.clone().cross(dir).normalize();const longitudinal=pointVel.dot(dir),side=pointVel.dot(lateral);
+const {fx,fy}=tireStep(w,longitudinal,side,w.load,command,driveDirection,speed,dt,rearWheelDrive,radius);
+rigid.addForceAtPoint(dir.multiplyScalar(fx).addScaledVector(lateral,fy),patch,true);w.angle+=w.angular*dt;}
+
+if(!contactCount){air+=dt;rigid.addTorque(right.clone().multiplyScalar((brake-throttle)*7000).addScaledVector(forward,(+(keys.q||false)- +(keys.e||false))*9000),true);}else if(!prev){if(air>.22){score+=Math.round(air*250+Math.abs(vel.y)*12);best=Math.max(best,air);}air=0;}
+rigid.addForce(vel.clone().multiplyScalar(-65-vel.length()*5),true);physics.step();const p=rigid.translation(),r=rigid.rotation(),v=rigid.linvel(),o=rigid.angvel();pos.set(p.x,p.y,p.z);q.set(r.x,r.y,r.z,r.w);vel.set(v.x,v.y,v.z);omega.set(o.x,o.y,o.z);
+if(!Number.isFinite(pos.y)||pos.y<spawnGround-30||arenaBounds&&(pos.x<arenaBounds.min.x-5||pos.x>arenaBounds.max.x+5||pos.z<arenaBounds.min.z-5||pos.z>arenaBounds.max.z+5))reset();}
+// Original RC analytic particle records and shader. Emission is fixed-step and independent of render FPS.
+const particleRecords=RC.createParticles(4096);
+const particleRenderer=RC.createParticleRenderer(particleRecords,RC.puffTexture(),{sunDir:{value:sunDir},sunColor:{value:new T.Color(RC.PALETTE.sun).multiplyScalar(4.2)},sky:{value:new T.Color(RC.PALETTE.skyHigh).multiplyScalar(.75)},bounce:{value:new T.Color(RC.PALETTE.dirtMid).multiplyScalar(.5)}});
+scene.add(particleRenderer.chunks);softScene.add(particleRenderer.soft);
+// Track-space stamping from the RC template assumes a closed spline. For a free-roam
+// imported arena, stamp the same groove profile as short contact-normal-aligned strips.
+const markCanvas=document.createElement('canvas');markCanvas.width=64;markCanvas.height=128;
+const markCtx=markCanvas.getContext('2d'),markPixels=markCtx.createImageData(64,128);
+for(let y=0;y<128;y++)for(let x=0;x<64;x++){let u=(x+0.5)/32-1,v=(y+.5)/128;let groove=Math.max(0,1-u**4);let tread=.68+.32*Math.sin((v*14+Math.abs(u)*.65)*Math.PI*2)**2;let fade=Math.min(1,v*12,(1-v)*12);let i=(y*64+x)*4;markPixels.data.set([45,28,19,Math.round(155*groove*tread*fade)],i);}markCtx.putImageData(markPixels,0,0);
+const markTex=new T.CanvasTexture(markCanvas);markTex.colorSpace=T.SRGBColorSpace;
+const markCount=12000,marks=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:markTex,transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),markCount);marks.count=0;marks.frustumCulled=false;marks.renderOrder=3;marks.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(marks);
+const markMatrix=new T.Matrix4();let markHead=0;
+function stampWheel(w){if(!w.contact||!w.patch){w.lastMark=null;return;}const p=w.patch;if(!w.lastMark){w.lastMark=p.clone();return;}const diff=p.clone().sub(w.lastMark),length=diff.length();if(length<.45)return;if(length>3){w.lastMark.copy(p);return;}const normal=w.groundNormal??V(0,1,0);const along=diff.addScaledVector(normal,-diff.dot(normal)).normalize(),across=along.clone().cross(normal).normalize();if(along.lengthSq()<.5||across.lengthSq()<.5){w.lastMark.copy(p);return;}const center=p.clone().add(w.lastMark).multiplyScalar(.5).addScaledVector(normal,.028);markMatrix.makeBasis(across.multiplyScalar(radius*.72),along.multiplyScalar(length+.15),normal).setPosition(center);marks.setMatrixAt(markHead,markMatrix);markHead=(markHead+1)%markCount;marks.count=Math.min(markCount,marks.count+1);marks.instanceMatrix.needsUpdate=true;w.lastMark.copy(p);}
+function effectsStep(dt){effectTime+=dt;const speed=Math.hypot(vel.x,vel.z);for(const w of wheels){stampWheel(w);if(!w.contact||!w.patch||(speed<1&&(w.slip??0)<.2))continue;const p=w.patch.clone().add(V(0,.07,0)),rate=(w.isRear?1:.3)*(6+2.7*speed+28*(w.slip??0));w.dustAcc=(w.dustAcc??0)+rate*dt;while(w.dustAcc>=1){w.dustAcc--;RC.spawn(particleRecords,effectTime,p.x+(rnd()-.5)*.22,p.y,p.z+(rnd()-.5)*.22,vel.x*.07+(rnd()-.5)*1.4,.4+rnd()*.8+(w.slip??0),vel.z*.07+(rnd()-.5)*1.4,.20+rnd()*.28,.42+rnd()*.65,2+rnd()*1.8,RC.KIND.DUST,rnd());if((w.slip??0)>.3&&w.isRear&&rnd()<.15)RC.spawn(particleRecords,effectTime,p.x,p.y+.1,p.z,-vel.x*.15+(rnd()-.5)*2,2+rnd()*3,-vel.z*.15+(rnd()-.5)*2,.025+rnd()*.04,0,.6+rnd()*.5,RC.KIND.ROOST,rnd());}}}
+function effects(){particleRenderer.sync(particleRecords,effectTime);}
+function segment(obj,a,b){obj.position.copy(a).add(b).multiplyScalar(.5);obj.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());obj.scale.y=a.distanceTo(b);}
+const camVelocity=V(),lookVelocity=V();let lastCam=-1;
+const cameraNames=['Chase','Trackside','Wide chase','Roof GoPro','Side GoPro'];
+function mountedCamera(){
+ const index=cam-3, anchor=actionMounts[index];if(!anchor)return false;
+ // The optical position follows the complete rigid-body pose, including jumps and roll.
+ // Wide, deep-focus action-camera framing: roof looks over the hood; side looks
+ // rearwards along the driver-side flank, with the truck at the inside edge.
+ const localDirection=index===0?V(-.20,-.24,1):V(-.24,-.18,-1);
+ localDirection.normalize();
+ const offset=index===0?V(0,.025,.075):V(.085,.015,-.035);
+ const eye=anchor.clone().add(offset).applyQuaternion(q).add(pos);
+ const direction=localDirection.applyQuaternion(q);
+ camera.position.copy(eye);camera.up.copy(V(0,1,0).applyQuaternion(q));
+ camera.lookAt(eye.clone().add(direction));camera.near=.035;
+ // Maintain a wide horizontal field on phones without an extreme vertical lens.
+ const horizontal=index===0?112:120;
+ camera.fov=clamp(2*Math.atan(Math.tan(horizontal*Math.PI/360)/camera.aspect)*180/Math.PI,55,110);
+ camera.updateProjectionMatrix();look.copy(eye).add(direction);camVelocity.set(0,0,0);lookVelocity.set(0,0,0);
+ lastCam=cam;started=true;return true;
+}
+function springVector(current,velocity,target,frequency,dt){for(const axis of ['x','y','z']){[current[axis],velocity[axis]]=RC.spring(current[axis],velocity[axis],target[axis],frequency,dt);}}
+function placeShadow(){const right=V(0,1,0).cross(sunDir).normalize(),up=sunDir.clone().cross(right).normalize(),step=130/2048;const center=pos.clone();center.addScaledVector(right,Math.round(center.dot(right)/step)*step-center.dot(right));center.addScaledVector(up,Math.round(center.dot(up)/step)*step-center.dot(up));sun.target.position.copy(center);sun.position.copy(center).addScaledVector(sunDir,125);sun.target.updateMatrixWorld();sun.updateMatrixWorld();}
+let last=performance.now(),acc=0,look=V(),started=false;function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(picking){camera.near=.15;camera.fov=45;camera.updateProjectionMatrix();pickCenter.x+=(+(keys.d||keys.arrowright||false)- +(keys.a||keys.arrowleft||false))*dt*pickZoom*.6;pickCenter.z+=(+(keys.s||keys.arrowdown||false)- +(keys.w||keys.arrowup||false))*dt*pickZoom*.6;camera.position.copy(pickCenter).add(V(0,pickZoom,0));camera.up.set(0,0,-1);camera.lookAt(pickCenter);drawLens(0);return;}camera.up.set(0,1,0);if(!paused&&!picking&&modelReady&&trackReady){acc+=dt;while(acc>=1/180){step(1/180);effectsStep(1/180);acc-=1/180;}effects(dt);}body.position.copy(pos);body.quaternion.copy(q);for(let [i,w] of wheels.entries()){w.root.position.set(w.x,-w.len,w.z);w.steer.rotation.y=wheelSteer(w,Math.abs(vel.dot(V(0,0,1).applyQuaternion(q))));w.spin.rotation.x=w.angle;segment(w.shock,V(w.x*.72,.22,w.z),V(w.x,-w.len,w.z));segment(w.arm,V(w.x*.32,-.16,w.z),V(w.x,-w.len,w.z));$('b'+i).style.width=clamp(w.load/30000*100,0,100)+'%';}placeShadow();if(!mountedCamera()){camera.near=.15;let dir=V(0,0,1).applyQuaternion(q);dir.y=0;dir.normalize();let side=V(dir.z,0,-dir.x),target=pos.clone().addScaledVector(dir,cam===1?-12:cam===2?-14:-10).addScaledVector(side,cam===1?7:cam===2?13:1.8);target.y+=cam===1?1.2:cam===2?8:3.2;let focus=pos.clone().addScaledVector(dir,cam===0?3:0);focus.y+=.6;if(!started){camera.position.copy(target);look.copy(focus);started=true;}if(lastCam!==cam){if(lastCam>=3){camera.position.copy(target);look.copy(focus);camera.fov=cam===1?26:cam===2?42:45;}camVelocity.set(0,0,0);lookVelocity.set(0,0,0);focusDistance=target.distanceTo(pos);focusVelocity=0;lastCam=cam;}springVector(camera.position,camVelocity,target,8,dt);springVector(look,lookVelocity,focus,7.5,dt);camera.lookAt(look);camera.fov+=( (cam===1?26:cam===2?42:45)-camera.fov)*dt*4;camera.updateProjectionMatrix();}const cameraButton=$('cam');if(cameraButton.dataset.view!==cameraNames[cam]){cameraButton.dataset.view=cameraNames[cam];cameraButton.title=cameraNames[cam];cameraButton.setAttribute('aria-label','Camera: '+cameraNames[cam]);const label=$('cameraView');label.textContent=cameraNames[cam];label.hidden=cam<3;} $('speed').textContent=Math.round(Math.hypot(vel.x,vel.z)*3.6);$('air').textContent=air.toFixed(2);$('score').textContent=score;$('driveMode').textContent=modeLabel()+' · F '+Math.round(wheels.slice(0,2).reduce((a,w)=>a+Math.abs(w.driveTorque||0),0)/1000)+' / R '+Math.round(wheels.slice(2).reduce((a,w)=>a+Math.abs(w.driveTorque||0),0)/1000)+' kNm';$('status').textContent=(paused?'PAUSED':contactCount?contactCount+' / 4 CONTACTS':'AIRBORNE')+(debug?' | Y '+pos.y.toFixed(2)+' | roll '+(Math.acos(clamp(V(0,1,0).applyQuaternion(q).y,-1,1))*180/Math.PI).toFixed(1)+'° | gear '+(driveDirection<0?'R':'D')+' | mass '+(rigid?rigid.mass().toFixed(0):'—'):'');engineUpdate(dt);drawLens(dt);}requestAnimationFrame(frame);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);resizeLens();});
+</script></body></html>
